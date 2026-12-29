@@ -14,19 +14,28 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { NAV_ITEMS, navItemFor } from "@/lib/navigation";
 
 export function AppSidebar() {
   const pathname = usePathname();
   const active = navItemFor(pathname);
+  // On phones the menu is an overlay; close it once a page is picked.
+  const { isMobile, setOpenMobile } = useSidebar();
+  const closeOnMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
 
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/dashboard" />}>
+            <SidebarMenuButton
+              size="lg"
+              render={<Link href="/dashboard" onClick={closeOnMobile} />}
+            >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <CompassIcon className="size-4" />
               </span>
@@ -47,6 +56,7 @@ export function AppSidebar() {
                     render={
                       <Link
                         href={item.href}
+                        onClick={closeOnMobile}
                         aria-current={active?.href === item.href ? "page" : undefined}
                       />
                     }
