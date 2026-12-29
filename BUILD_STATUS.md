@@ -11,7 +11,7 @@ Legend: ✅ verified (tested, evidence below) · 🟡 built, **not yet verified*
 | --- | --- | --- |
 | 0 | Audit, project structure, tooling, apps start | ✅ done |
 | 1 | Database, authentication, backend foundation | 🟡 built and verified on the real Supabase project; **only a token really issued by Supabase Auth is still unchecked** |
-| 2 | Frontend foundation and dashboard | 🟡 built: auth pages, route protection, app shell, nine pages, real summary endpoint. Lint, types, 24 frontend unit tests, build and backend tests pass. **Real sign-in, redirects and responsiveness not yet tested**: needs `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `frontend/.env.local` (docs/SUPABASE_SETUP.md, section 6) |
+| 2 | Frontend foundation and dashboard | 🟢 built and **live**: frontend https://careerpilot-ai-six-hazel.vercel.app (Vercel), API https://careerpilot-api-z9q7.onrender.com (Render free, sleeps when idle, so the first request takes 30–60 s). Tested on the live site on 2026-12-29: register, email confirmation, sign-in, the dashboard summary with a real Supabase token, and signed-out redirect. Lint, types, 24 frontend unit tests, build and backend tests pass. Not yet tested: the mobile layout, and the token_hash email-link path |
 | 3+ | Product modules, Gmail, AI, extension | ⬜ not scheduled |
 
 ## What you need to do next
