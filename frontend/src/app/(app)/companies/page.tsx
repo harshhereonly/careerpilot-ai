@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 import { ModulePage } from "@/components/layout/module-page";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { navItem } from "@/lib/navigation";
 
 export const metadata: Metadata = { title: "Companies" };
 
-const item = NAV_ITEMS.find((entry) => entry.href === "/companies")!;
+const item = navItem("/companies");
 
 export default function Page() {
   return <ModulePage item={item} />;

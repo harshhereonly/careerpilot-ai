@@ -17,7 +17,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { publicConfig } from "@/lib/config";
+import { useProfile } from "@/lib/api/profile";
 import { useSummary, type Summary } from "@/lib/api/queries";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
 
 const METRICS: { key: keyof Summary; label: string; icon: LucideIcon }[] = [
   { key: "total_contacts", label: "Total contacts", icon: UsersIcon },
@@ -46,6 +49,22 @@ function describe(error: unknown): string {
   return "Something went wrong while loading your numbers.";
 }
 
+function SetupPrompt() {
+  const profile = useProfile();
+  if (!profile.data || profile.data.onboarding_complete) return null;
+  return (
+    <Alert>
+      <AlertTitle>Finish setting up your profile</AlertTitle>
+      <AlertDescription className="grid gap-3">
+        <span>Recommendations need your skills and what you are looking for.</span>
+        <Link href="/onboarding" className={buttonVariants({ size: "sm" }) + " w-fit"}>
+          Continue setup
+        </Link>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 export function Dashboard() {
   const summary = useSummary();
 
@@ -57,6 +76,8 @@ export function Dashboard() {
           Every number here is counted from your own records. Nothing is estimated or sampled.
         </p>
       </div>
+
+      <SetupPrompt />
 
       {summary.isError ? (
         <Alert variant="destructive">

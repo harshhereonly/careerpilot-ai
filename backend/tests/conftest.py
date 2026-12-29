@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
 from app.core.db import dispose_engine
+from app.core.rate_limit import user_limiter
 from app.main import create_app
 from app.modules.auth.deps import get_token_verifier
 from app.modules.auth.service import clear_provisioning_cache
@@ -19,6 +20,7 @@ def _reset_caches() -> None:
     get_settings.cache_clear()
     get_token_verifier.cache_clear()
     clear_provisioning_cache()
+    user_limiter.reset()
     dispose_engine()
 
 

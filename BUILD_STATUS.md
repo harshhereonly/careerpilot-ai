@@ -12,7 +12,7 @@ Legend: ✅ done and tested · 🟡 partly done · ⬜ not started · ⛔ blocke
 | --- | --- | --- |
 | 0 | Audit and stabilization | ✅ audit written, **waiting for approval** |
 | 1 | Backend, database and auth foundation | ✅ done. Private Storage buckets `resumes` and `documents` with owner-only policies (migration 0003, applied to Supabase; checked as a simulated user: own folder allowed, other folders denied). Rate limiting: per address for the whole API (default 120/min) and per user for expensive endpoints. Sign-in itself works; the live site is in preview mode until you switch it back on |
-| 2 | User profile and career preferences | ⬜ `candidate_profiles` table exists, no API or UI |
+| 2 | User profile and career preferences | ✅ built and tested. Migration 0004 (applied to Supabase): profile gains name, specialization, graduation year, education list and four skill lists; new `user_preferences` table with roles, industries, companies, locations, work modes, employment types, experience level, duration and pay. API `GET/PUT /profile`, `PUT /profile/preferences`, `POST /profile/onboarding/complete`, unknown fields refused. UI: Career profile page and a four-step onboarding wizard; dashboard prompts until setup is done. Navigation now has the plan's sections. Not yet used end to end by a real signed-in user (preview mode) |
 | 3 | Resume management and AI analysis | ⬜ `resumes`, `resume_skills`, `candidate_facts` tables exist |
 | 4 | Automated opportunity discovery | ⬜ needs Celery, Redis, an always-on worker and a terms-of-use review per source |
 | 5 | Normalization, deduplication, classification | ⬜ |

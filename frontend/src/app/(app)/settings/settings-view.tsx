@@ -12,9 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/lib/api/queries";
 import { publicConfig } from "@/lib/config";
-import { NAV_ITEMS } from "@/lib/navigation";
+import { navItem } from "@/lib/navigation";
 
-const item = NAV_ITEMS.find((entry) => entry.href === "/settings")!;
+const item = navItem("/settings");
 
 const THEMES = [
   { value: "light", label: "Light", icon: SunIcon },

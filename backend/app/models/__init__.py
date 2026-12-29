@@ -15,6 +15,7 @@ from app.models.identity import (
     IntegrationSecret,
     User,
     UserIntegration,
+    UserPreferences,
     UserSettings,
 )
 from app.models.outreach import (
@@ -51,5 +52,6 @@ __all__ = [
     "SuppressionEntry",
     "User",
     "UserIntegration",
+    "UserPreferences",
     "UserSettings",
 ]

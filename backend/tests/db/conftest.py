@@ -14,16 +14,18 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import Engine, create_engine, delete
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from app.core.config import ROOT_DIR, Settings
-from app.core.db import RLSSession, open_rls_session
+from app.core.config import ROOT_DIR, Settings, get_settings
+from app.core.db import RLSSession, dispose_engine, open_rls_session
 from app.models import User
-from tests.helpers import make_claims
+from tests.helpers import SigningKey, bearer, make_claims, sign
 
 
 class _TestDatabaseSettings(BaseSettings):
@@ -132,3 +134,22 @@ def violates(sqlstate: str, constraint: str | None = None) -> Iterator[None]:
     assert getattr(original, "sqlstate", None) == sqlstate, str(original)
     if constraint is not None:
         assert getattr(getattr(original, "diag", None), "constraint_name", None) == constraint
+
+
+@pytest.fixture
+def api(app: FastAPI, test_db_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    """The real app, talking to the test database."""
+    monkeypatch.setenv("DATABASE_URL", test_db_url)
+    get_settings.cache_clear()
+    dispose_engine()
+    with TestClient(app, raise_server_exceptions=False) as client:
+        yield client
+
+
+AuthHeaders = Callable[[DbUser], dict[str, str]]
+
+
+@pytest.fixture
+def auth(signing_key: SigningKey) -> AuthHeaders:
+    """Bearer headers for a test user, signed by the key the test app trusts."""
+    return lambda user: bearer(sign(make_claims(user.id, email=user.email), signing_key))

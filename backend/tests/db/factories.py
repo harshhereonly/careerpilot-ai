@@ -26,6 +26,7 @@ from app.models import (
     ResumeSkill,
     SuppressionEntry,
     UserIntegration,
+    UserPreferences,
     UserSettings,
 )
 
@@ -34,6 +35,7 @@ OWNED_MODELS: tuple[type[Any], ...] = (
     CandidateProfile,
     CandidateFact,
     UserSettings,
+    UserPreferences,
     Resume,
     ResumeSkill,
     Company,
@@ -131,6 +133,7 @@ def seed_everything(session: Session, user_id: UUID) -> None:
     profile = add(session, CandidateProfile(user_id=user_id))
     add(session, CandidateFact(user_id=user_id, profile_id=profile.id, fact="Built a compiler"))
     add(session, UserSettings(user_id=user_id))
+    add(session, UserPreferences(user_id=user_id, work_modes=["remote"]))
     resume = add(session, Resume(user_id=user_id, name="Main"))
     add(session, ResumeSkill(user_id=user_id, resume_id=resume.id, skill="Python"))
     company_row = company(session, user_id)

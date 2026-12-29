@@ -32,7 +32,25 @@ from app.models.base import (
 )
 
 INTEGRATION_STATUSES = ("connected", "disconnected", "error", "expired")
-FACT_CATEGORIES = ("education", "experience", "project", "skill", "award", "other")
+FACT_CATEGORIES = (
+    "education",
+    "experience",
+    "project",
+    "skill",
+    "award",
+    "certification",
+    "activity",
+    "other",
+)
+WORK_MODES = ("remote", "hybrid", "onsite")
+EMPLOYMENT_TYPES = ("internship", "full_time", "part_time", "contract")
+EXPERIENCE_LEVELS = ("fresher", "entry", "mid", "senior")
+
+
+def _text_array() -> Mapped[list[str]]:
+    return mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'::text[]"), default=list
+    )
 
 
 class User(Base, TimestampMixin):
@@ -69,6 +87,62 @@ class CandidateProfile(Base, OwnedMixin):
     preferences: Mapped[dict[str, Any]] = mapped_column(
         server_default=jsonb_default(), default=dict
     )
+    # Added for the master plan (migration 0004).
+    full_name: Mapped[str | None] = mapped_column(Text)
+    specialization: Mapped[str | None] = mapped_column(Text)
+    graduation_year: Mapped[int | None] = mapped_column(SmallInteger)
+    # [{"institution", "degree", "field", "start_year", "end_year", "grade"}]
+    education: Mapped[list[Any]] = mapped_column(
+        server_default=jsonb_default("array"), default=list
+    )
+    skills: Mapped[list[str]] = _text_array()
+    programming_languages: Mapped[list[str]] = _text_array()
+    frameworks: Mapped[list[str]] = _text_array()
+    tools: Mapped[list[str]] = _text_array()
+    onboarding_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UserPreferences(Base, OwnedMixin):
+    """What the user is looking for. Discovery and matching filter on these columns."""
+
+    __tablename__ = "user_preferences"
+    __table_args__ = (
+        UniqueConstraint("user_id", name="uq_user_preferences_user_id"),
+        CheckConstraint(
+            "work_modes <@ ARRAY['remote','hybrid','onsite']::text[]", name="work_modes_known"
+        ),
+        CheckConstraint(
+            "employment_types <@ ARRAY['internship','full_time','part_time','contract']::text[]",
+            name="employment_types_known",
+        ),
+        CheckConstraint(
+            "experience_level IS NULL OR experience_level IN ('fresher', 'entry', 'mid', 'senior')",
+            name="experience_level_known",
+        ),
+        CheckConstraint(
+            "internship_duration_min_months IS NULL OR internship_duration_max_months IS NULL "
+            "OR internship_duration_min_months <= internship_duration_max_months",
+            name="duration_range",
+        ),
+        CheckConstraint(
+            "coalesce(expected_stipend_min, 0) >= 0 AND coalesce(expected_salary_min, 0) >= 0",
+            name="compensation_non_negative",
+        ),
+    )
+
+    job_roles: Mapped[list[str]] = _text_array()
+    internship_roles: Mapped[list[str]] = _text_array()
+    industries: Mapped[list[str]] = _text_array()
+    companies: Mapped[list[str]] = _text_array()
+    locations: Mapped[list[str]] = _text_array()
+    work_modes: Mapped[list[str]] = _text_array()
+    employment_types: Mapped[list[str]] = _text_array()
+    experience_level: Mapped[str | None] = mapped_column(Text)
+    internship_duration_min_months: Mapped[int | None] = mapped_column(SmallInteger)
+    internship_duration_max_months: Mapped[int | None] = mapped_column(SmallInteger)
+    expected_stipend_min: Mapped[int | None] = mapped_column(Integer)
+    expected_salary_min: Mapped[int | None] = mapped_column(Integer)
+    currency: Mapped[str | None] = mapped_column(Text)
 
 
 class CandidateFact(Base, OwnedMixin):
