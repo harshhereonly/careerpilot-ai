@@ -7,6 +7,8 @@ export const publicConfig = {
    * preview mode: app pages open without an account and nothing is loaded or saved.
    */
   authEnabled: process.env.NEXT_PUBLIC_AUTH_ENABLED === "true",
+  /** ID of the published CareerPilot Capture extension (chrome://extensions shows it). */
+  extensionId: process.env.NEXT_PUBLIC_EXTENSION_ID ?? "",
   apiBaseUrl: (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000").replace(/\/+$/, ""),
 };
 

@@ -25,8 +25,13 @@ CONTACT_STATUSES = (
     "do_not_contact",
     "archived",
 )
-EMAIL_STATUSES = ("unknown", "valid", "risky", "invalid", "catch_all")
-CAPTURE_PROVIDERS = ("manual", "csv", "authorized_api")
+# The master plan's verification states. Nothing is ever sent to an "invalid" address.
+EMAIL_STATUSES = ("unknown", "unverified", "verified", "likely_valid", "invalid")
+CAPTURE_PROVIDERS = ("manual", "csv", "extension", "authorized_api")
+USAGE_ACTIONS = (
+    "domain_search", "email_finder", "email_verify", "company_research", "ai_generate",
+    "gmail_send",
+)  # fmt: skip
 SUPPRESSION_REASONS = ("opt_out", "bounce", "manual", "complaint")
 
 
@@ -51,6 +56,8 @@ class Company(Base, OwnedMixin):
     size: Mapped[str | None] = mapped_column(Text)
     location: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)  # typed by the user
+    last_researched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class CompanyResearch(Base, OwnedMixin):
@@ -106,6 +113,9 @@ class Contact(Base, OwnedMixin):
         ARRAY(Text), server_default=text("'{}'::text[]"), default=list
     )
     last_contacted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Where the address came from (typed, csv, extension, hunter) and why it may not be used.
+    email_source: Mapped[str | None] = mapped_column(Text)
+    do_not_contact_reason: Mapped[str | None] = mapped_column(Text)
 
 
 class ContactSource(Base, OwnedMixin):
@@ -171,3 +181,20 @@ class SuppressionEntry(Base, OwnedMixin):
     domain: Mapped[str | None] = mapped_column(Text)
     reason: Mapped[str] = mapped_column(Text, nullable=False, server_default="manual")
     note: Mapped[str | None] = mapped_column(Text)
+
+
+class UsageRecord(Base, OwnedMixin):
+    """One call to a metered provider on the user's behalf (append-only)."""
+
+    __tablename__ = "usage_records"
+    __table_args__ = (
+        in_check("action", USAGE_ACTIONS, "action"),
+        CheckConstraint("units >= 0", name="units_non_negative"),
+        Index("ix_usage_records_user_action_created", "user_id", "action", "created_at"),
+    )
+
+    provider: Mapped[str] = mapped_column(Text, nullable=False)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    units: Mapped[int] = mapped_column(nullable=False, server_default="1")
+    succeeded: Mapped[bool] = mapped_column(nullable=False, server_default=text("true"))
+    meta: Mapped[dict[str, Any]] = mapped_column(server_default=jsonb_default(), default=dict)

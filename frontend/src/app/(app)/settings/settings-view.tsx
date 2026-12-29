@@ -2,9 +2,11 @@
 
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
+import { Suspense } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { ModulePage } from "@/components/layout/module-page";
+import { ExtensionCard } from "@/components/settings/extension-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -113,6 +115,9 @@ export function SettingsView() {
           </CardContent>
         </Card>
       ) : null}
+      <Suspense>
+        <ExtensionCard />
+      </Suspense>
     </ModulePage>
   );
 }

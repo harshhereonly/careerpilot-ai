@@ -57,8 +57,9 @@ also cascades from `users`.
 | `companies` | Target companies | | `domain` unique per user |
 | `company_research` | Stored research runs | company: cascade | |
 | `contacts` | Recruiters and hiring managers | company: clear reference | `email` unique per user (lowercase). `profile_url` is a typed reference and is never fetched |
-| `contact_sources` | Where a contact came from | contact: cascade | Provider is `manual`, `csv` or `authorized_api`. There is no scraping provider |
-| `email_verifications` | Verification results | contact: cascade | |
+| `contact_sources` | Where a contact came from | contact: cascade | Provider is `manual`, `csv`, `extension` (typed into the browser extension) or `authorized_api` (Hunter). There is no scraping provider |
+| `email_verifications` | Verification results | contact: cascade | Status is one of `verified`, `likely_valid`, `unverified`, `invalid`, `unknown` (also on `contacts.email_status`). Nothing is sent to `invalid` |
+| `usage_records` *(added)* | One metered provider call (email lookup, research, AI, send) | | Append-only like `activity_logs`. Feeds the per-user daily caps |
 | `opportunities` | Internships and jobs | company: clear reference | `url` unique per user, ignoring case. `match_score` 0-100 |
 | `applications` | One application per opportunity | opportunity: cascade; resume: clear reference | Unique per opportunity |
 | `outreach_campaigns` | Groups of outreach | resume, opportunity: clear reference | |

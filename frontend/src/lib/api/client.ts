@@ -8,6 +8,7 @@ const errorEnvelope = z.object({
     code: z.string(),
     message: z.string(),
     request_id: z.string().nullable().optional(),
+    details: z.array(z.record(z.string(), z.unknown())).optional(),
   }),
 });
 
@@ -17,6 +18,7 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly requestId?: string | null,
+    readonly details?: Record<string, unknown>[],
   ) {
     super(message);
     this.name = "ApiError";
@@ -28,8 +30,8 @@ export async function toApiError(response: Response): Promise<ApiError> {
   const body: unknown = await response.json().catch(() => null);
   const parsed = errorEnvelope.safeParse(body);
   if (parsed.success) {
-    const { code, message, request_id } = parsed.data.error;
-    return new ApiError(response.status, code, message, request_id);
+    const { code, message, request_id, details } = parsed.data.error;
+    return new ApiError(response.status, code, message, request_id, details);
   }
   return new ApiError(response.status, "http_error", `Request failed (${response.status}).`);
 }

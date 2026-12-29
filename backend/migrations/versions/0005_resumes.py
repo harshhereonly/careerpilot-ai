@@ -122,7 +122,9 @@ def upgrade() -> None:
     op.add_column("resumes", sa.Column("analyzed_at", sa.DateTime(timezone=True), nullable=True))
     # ### end Alembic commands ###
     op.create_check_constraint(
-        op.f("ck_resumes_parse_status"), "resumes", "parse_status IN ('pending', 'parsed', 'failed')"
+        op.f("ck_resumes_parse_status"),
+        "resumes",
+        "parse_status IN ('pending', 'parsed', 'failed')",
     )
     protect_owned_table("resume_versions")
 

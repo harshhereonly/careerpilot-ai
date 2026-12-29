@@ -43,8 +43,10 @@ class AppError(Exception):
         *,
         code: str | None = None,
         headers: Mapping[str, str] | None = None,
+        details: Sequence[Mapping[str, Any]] | None = None,
     ) -> None:
         self.message = message or self.default_message
+        self.details = list(details) if details else None
         if code is not None:
             self.code = code
         self.headers = dict(headers) if headers else {}
@@ -129,7 +131,9 @@ async def _handle_app_error(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
     if exc.status_code >= 500:
         log.error("app_error", code=exc.code, status=exc.status_code, message=exc.message)
-    return error_response(exc.status_code, exc.code, exc.message, headers=exc.headers)
+    return error_response(
+        exc.status_code, exc.code, exc.message, details=exc.details, headers=exc.headers
+    )
 
 
 async def _handle_validation_error(_request: Request, exc: Exception) -> JSONResponse:

@@ -1,17 +1,25 @@
-# Chrome extension (WXT + React + TypeScript, Manifest V3)
+# CareerPilot Capture (Chrome extension)
 
-**Status: not started.** The extension is built in its own phase; this folder only reserves its place.
+A Manifest V3 extension (WXT + React + TypeScript) for saving a contact to CareerPilot by
+typing it in. It is **manual capture only**:
 
-## Non-negotiable rules
+- Permissions: `storage` only. No `tabs`, `activeTab`, `scripting`, content scripts, or host access
+  to LinkedIn or any other site. It cannot read, change or navigate the pages you visit, and it never
+  collects in bulk.
+- Host access is limited to the CareerPilot API and Supabase Auth (to refresh your session).
 
-The extension is a companion for contacts the user enters themselves. It must never:
+## Connect
 
-- scrape or read LinkedIn profile pages, or extract profile data automatically;
-- inject buttons, badges or content scripts into LinkedIn (or request LinkedIn host permissions);
-- automate LinkedIn connections or messages, visit profiles in the background, or bulk-collect profiles.
+Click **Connect** in the popup. It opens CareerPilot Settings, where **Connect extension** hands your
+session to the extension (only the CareerPilot site is allowed to, via `externally_connectable`).
+Set `NEXT_PUBLIC_EXTENSION_ID` on the web app to the extension's ID so the button can find it.
 
-It supports manual entry, contact preview and lookup, duplicate and already-contacted checks,
-adding contacts to the outreach queue, and opening the contact on the website. Contact capture goes
-through a replaceable provider interface with a manual provider, a CSV provider and an interface for
-a future *authorized* API provider. There is deliberately no DOM-extraction provider, not even
-behind a flag. A test over the built manifest will enforce the "no LinkedIn permissions" rule.
+## Build
+
+```
+npm install
+npm run build      # output in .output/chrome-mv3, load it unpacked in chrome://extensions
+npm test
+```
+
+Copy `.env.example` to `.env` to point at another API. Only public values go there.

@@ -19,9 +19,9 @@ Legend: ✅ done and tested · 🟡 partly done · ⬜ not started · ⛔ blocke
 | 6 | AI matching and ranking | ✅ rule-based, explainable, configurable weights (35/25/15/10/10/5), recommended resume, per-user rows, re-match endpoint. Not an AI model: every point has a checkable reason |
 | 7 | Internship and Job pages | ✅ separate pages over the shared listings (886 real Arbeitnow listings stored): search, work mode, location, type, experience, posted date, match, status filters, four sorts, pagination, detail panel with score breakdown, recommended resume, attribution and source link, save / interested / dismiss. API tested; pages checked by build only, since sign-in is paused |
 | 8 | Saved opportunities and applications | ✅ migration 0007: the plan's 10 application statuses, separate outreach status, next step, append-only status history. Saved page with hand-added opportunities and notes; Applications page with status filters, detail panel, resume used and history. API tested |
-| 9 | Contacts and Chrome extension | ⬜ contact tables exist; no extension yet |
-| 10 | Email discovery and verification | ⬜ `email_verifications` exists |
-| 11 | Company research | ⬜ `company_research` exists |
+| 9 | Contacts and Chrome extension | ✅ contacts and companies CRUD, duplicate detection (same email blocked, same name flagged), CSV import with preview and a permission check, Do Not Contact list (addresses and domains; opt-outs are permanent). `extension/`: WXT + React MV3 popup, manual capture only, `storage` permission only, connects through Settings. API tested; extension unit-tested and built, not yet loaded in Chrome by a signed-in user |
+| 10 | Email discovery and verification | ✅ Hunter.io behind an `EmailFinder` interface: domain search (you pick who to save), finder, verifier; states verified / likely valid / unverified / invalid / unknown; usage recorded per call with a daily cap. Tested with a fake provider and canned HTTP; **not tested against the real Hunter API** (needs `HUNTER_API_KEY`) |
+| 11 | Company research | ✅ Tavily or Serper search; sources stored with URL, domain, published date and retrieval time; optional Gemini summary where every statement must cite a stored source (uncited ones are dropped). Tested with fakes; **not tested against real Tavily/Serper/Gemini** (needs keys) |
 | 12 | AI email generation | ⬜ `email_drafts` exists, with the approval rule enforced by the database |
 | 13 | Cover letters and documents | ⬜ |
 | 14 | Review queue and approval | ⬜ |

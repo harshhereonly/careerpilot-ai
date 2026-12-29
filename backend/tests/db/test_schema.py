@@ -40,11 +40,18 @@ ADDED_TABLES = {
     "user_preferences",
     "resume_versions",
     "application_status_changes",
+    "usage_records",
 }
 # Stored once for everyone (master plan D-21): signed-in users read, only the backend writes.
 SHARED_TABLES = {"job_listings", "listing_sources", "discovery_runs"}
 ADDED_TABLES |= SHARED_TABLES
-SPECIAL_TABLES = {"users", "activity_logs", "integration_secrets", "application_status_changes"}
+SPECIAL_TABLES = {
+    "users",
+    "activity_logs",
+    "integration_secrets",
+    "application_status_changes",
+    "usage_records",
+}
 OWNER_TABLES = (REQUIRED_TABLES | ADDED_TABLES) - SPECIAL_TABLES - SHARED_TABLES
 USER_TABLES = set(REQUIRED_TABLES | ADDED_TABLES) - {"users"} - SHARED_TABLES
 
@@ -167,6 +174,7 @@ def test_special_table_policies(engine: Engine) -> None:
         "INSERT",
         "SELECT",
     ]
+    assert sorted(cmd for cmd, _, _ in policies["usage_records"]) == ["INSERT", "SELECT"]
     assert "integration_secrets" not in policies
 
 

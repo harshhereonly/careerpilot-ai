@@ -1,10 +1,7 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { EmailDiscoveryView } from "./email-discovery-view";
 
-const item = navItem("/email-discovery");
-
-export const metadata = { title: item.title };
+export const metadata = { title: "Email Discovery" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <EmailDiscoveryView />;
 }

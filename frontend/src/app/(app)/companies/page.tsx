@@ -1,12 +1,7 @@
-import type { Metadata } from "next";
+import { CompaniesView } from "./companies-view";
 
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
-
-export const metadata: Metadata = { title: "Companies" };
-
-const item = navItem("/companies");
+export const metadata = { title: "Companies" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <CompaniesView />;
 }

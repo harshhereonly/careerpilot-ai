@@ -6,6 +6,7 @@ from app.models.contacts import (
     ContactSource,
     EmailVerification,
     SuppressionEntry,
+    UsageRecord,
 )
 from app.models.discovery import DiscoveryRun, JobListing, ListingSource
 from app.models.documents import Attachment, Resume, ResumeSkill, ResumeVersion
@@ -58,6 +59,7 @@ __all__ = [
     "ResumeVersion",
     "SuppressionEntry",
     "User",
+    "UsageRecord",
     "UserIntegration",
     "UserPreferences",
     "UserSettings",

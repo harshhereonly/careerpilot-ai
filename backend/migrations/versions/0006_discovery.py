@@ -271,7 +271,6 @@ def upgrade() -> None:
         add_updated_at_trigger(table)
 
 
-
 OLD_STATUSES = ("saved", "interested", "applied", "interviewing", "offer", "rejected", "closed")
 NEW_STATUSES = ("new", "saved", "dismissed", *OLD_STATUSES[1:])
 

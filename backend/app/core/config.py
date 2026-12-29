@@ -93,6 +93,10 @@ class Settings(BaseSettings):
     hunter_api_key: SecretStr = SecretStr("")
     tavily_api_key: SecretStr = SecretStr("")
     serper_api_key: SecretStr = SecretStr("")
+    # Per-user daily caps on metered calls, so one account cannot drain a shared plan.
+    email_lookup_daily_limit: int = Field(default=25, ge=0, le=1000)
+    research_daily_limit: int = Field(default=10, ge=0, le=500)
+    ai_daily_limit: int = Field(default=60, ge=0, le=2000)
 
     # --- Gmail (Phase 15).
     google_oauth_client_id: str = ""

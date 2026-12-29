@@ -27,6 +27,7 @@ from app.models import (
     ResumeSkill,
     ResumeVersion,
     SuppressionEntry,
+    UsageRecord,
     UserIntegration,
     UserPreferences,
     UserSettings,
@@ -58,7 +59,12 @@ OWNED_MODELS: tuple[type[Any], ...] = (
     UserIntegration,
 )
 # Plus the audit log, which is readable but append-only.
-RLS_VISIBLE_MODELS: tuple[type[Any], ...] = (*OWNED_MODELS, ActivityLog, ApplicationStatusChange)
+RLS_VISIBLE_MODELS: tuple[type[Any], ...] = (
+    *OWNED_MODELS,
+    ActivityLog,
+    ApplicationStatusChange,
+    UsageRecord,
+)
 # Plus stored tokens, which no client-facing role can read at all.
 ALL_USER_MODELS: tuple[type[Any], ...] = (*RLS_VISIBLE_MODELS, IntegrationSecret)
 
@@ -163,7 +169,7 @@ def seed_everything(session: Session, user_id: UUID) -> None:
             contact_id=contact_row.id,
             email=unique_email(),
             provider="test",
-            status="valid",
+            status="verified",
         ),
     )
     opportunity = add(
@@ -178,6 +184,7 @@ def seed_everything(session: Session, user_id: UUID) -> None:
             user_id=user_id, application_id=application.id, to_status="interested"
         ),
     )
+    add(session, UsageRecord(user_id=user_id, provider="hunter", action="email_verify"))
     campaign = add(
         session,
         OutreachCampaign(
