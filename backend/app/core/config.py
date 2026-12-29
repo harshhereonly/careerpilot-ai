@@ -9,6 +9,14 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 ROOT_DIR = Path(__file__).resolve().parents[3]
 
 _POSTGRES_SCHEMES = ("postgresql://", "postgres://")
+DEFAULT_MATCH_WEIGHTS: dict[str, float] = {
+    "skills": 35.0,
+    "role": 25.0,
+    "experience": 15.0,
+    "education": 10.0,
+    "location": 10.0,
+    "other": 5.0,
+}
 
 
 class Settings(BaseSettings):
@@ -59,7 +67,7 @@ class Settings(BaseSettings):
     # --- Opportunity discovery (Phase 4).
     discovery_interval_hours: int = Field(default=6, ge=1, le=168)
     discovery_sources: Annotated[list[str], NoDecode] = Field(
-        default_factory=lambda: ["remotive", "arbeitnow", "greenhouse", "lever", "adzuna"]
+        default_factory=lambda: ["arbeitnow", "greenhouse", "lever", "adzuna"]
     )
     # Public job boards of companies that publish them (board tokens / company slugs).
     greenhouse_boards: Annotated[list[str], NoDecode] = Field(default_factory=list)
@@ -67,6 +75,15 @@ class Settings(BaseSettings):
     adzuna_app_id: str = ""
     adzuna_app_key: SecretStr = SecretStr("")
     adzuna_countries: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["in"])
+    adzuna_queries: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["intern", "software engineer", "developer", "data analyst"]
+    )
+    # Matching (Phase 6): component weights as name:points pairs, and the score a listing needs
+    # before it is shown to a user as a match.
+    match_weights: Annotated[dict[str, float], NoDecode] = Field(
+        default_factory=lambda: dict(DEFAULT_MATCH_WEIGHTS)  # fmt: skip
+    )
+    match_min_score: int = Field(default=35, ge=0, le=100)
     discovery_max_pages: int = Field(default=3, ge=1, le=20)
     opportunity_expiry_days: int = Field(default=45, ge=1, le=365)
     # Lets a scheduler (e.g. a GitHub Actions cron) start a discovery run over HTTP.
@@ -95,6 +112,21 @@ class Settings(BaseSettings):
     def _split_list(cls, value: object) -> object:
         if isinstance(value, str):
             return [item.strip().lower() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("adzuna_queries", mode="before")
+    @classmethod
+    def _split_queries(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip() for item in value.split(",") if item.strip()]
+        return value
+
+    @field_validator("match_weights", mode="before")
+    @classmethod
+    def _parse_weights(cls, value: object) -> object:
+        if isinstance(value, str):
+            pairs = [item.split(":", 1) for item in value.split(",") if ":" in item]
+            return {name.strip(): float(points) for name, points in pairs}
         return value
 
     @field_validator("cors_origins", mode="before")

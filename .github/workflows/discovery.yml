@@ -1,0 +1,32 @@
+# Starts an opportunity discovery cycle every 6 hours by calling the API, for hosting without an
+# always-on Celery worker (Render's free plan). It wakes the API if it is asleep.
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   CAREERPILOT_API_URL      e.g. https://careerpilot-api-z9q7.onrender.com
+#   CAREERPILOT_CRON_SECRET  the same value as CRON_SECRET on the API
+name: Opportunity discovery
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger a discovery run
+        env:
+          API_URL: ${{ secrets.CAREERPILOT_API_URL }}
+          CRON_SECRET: ${{ secrets.CAREERPILOT_CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Secrets not set; skipping."
+            exit 0
+          fi
+          # The first call may take a minute while a sleeping free instance starts.
+          curl --fail --silent --show-error --retry 3 --retry-delay 30 --max-time 120 \
+            -X POST -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/api/v1/discovery/run"

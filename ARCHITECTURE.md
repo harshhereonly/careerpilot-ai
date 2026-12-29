@@ -183,15 +183,15 @@ it means **concurrency and locking are not tested here**), and it runs PostgreSQ
 Supabase database runs 17. Schema changes should also be run against Supabase with `TEST_DATABASE_URL`, as was
 done for Phase 1. That run took about nine minutes, against about 25 seconds on PGlite.
 
-### D-21 Master plan: global opportunities, user-owned matches (proposed, 2026-12-29)
+### D-21 Master plan: shared listings, user-owned matches (accepted, 2026-12-29)
 
 The 17-phase master plan stores each discovered listing **once** and matches it to many users.
-Discovered `opportunities`, their sources, skills and `discovery_runs` become global tables that
-signed-in users can read and only the backend's system role can write. Everything a user does with
-a listing (matches, saves, dismissals, applications, notes) stays user-owned under RLS and points
-at the global row. Manually added opportunities stay private. Today's `opportunities` table is
-user-owned and empty, so the change loses no data; it waits for approval at Phase 4. Details:
-`DATABASE_SCHEMA.md`.
+`job_listings`, `listing_sources` and `discovery_runs` are shared tables: signed-in users can read
+them and only the backend writes them. Each user's view of a listing (match score and explanation,
+recommended resume, new/saved/interested/dismissed, applications) lives in the user-owned
+`opportunities` table, which points at the listing through `listing_id`. Opportunities a user adds
+by hand have no listing and stay private. This kept every existing reference to `opportunities`
+(applications, campaigns, drafts) working. Migration 0006. Details: `docs/DISCOVERY.md`.
 
 ### D-22 Background work needs always-on hosting (proposed, 2026-12-29)
 

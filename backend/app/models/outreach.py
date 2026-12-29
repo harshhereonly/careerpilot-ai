@@ -6,6 +6,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Float,
+    ForeignKey,
     Index,
     Integer,
     Text,
@@ -18,7 +19,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base, OwnedMixin, in_check, jsonb_default, owned_fk, owner_key
 
 OPPORTUNITY_STATUSES = (
+    "new",
     "saved",
+    "dismissed",
     "interested",
     "applied",
     "interviewing",
@@ -66,11 +69,26 @@ class Opportunity(Base, OwnedMixin):
             postgresql_where=text("url IS NOT NULL"),
         ),
         Index("ix_opportunities_user_status", "user_id", "status"),
+        Index(
+            "uq_opportunities_user_listing",
+            "user_id",
+            "listing_id",
+            unique=True,
+            postgresql_where=text("listing_id IS NOT NULL"),
+        ),
+        Index("ix_opportunities_user_score", "user_id", "match_score"),
+        CheckConstraint("listing_id IS NOT NULL OR title IS NOT NULL", name="listing_or_title"),
         *owned_fk("opportunities", "company_id", "companies", "SET NULL"),
+        *owned_fk("opportunities", "recommended_resume_id", "resumes", "SET NULL"),
     )
 
+    # A discovered listing (shared), or null for an opportunity the user added by hand.
+    listing_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("job_listings.id", ondelete="RESTRICT"), index=True
+    )
     company_id: Mapped[uuid.UUID | None] = mapped_column()
-    title: Mapped[str] = mapped_column(Text, nullable=False)
+    # Only for hand-added opportunities; discovered ones read these from the listing.
+    title: Mapped[str | None] = mapped_column(Text)
     url: Mapped[str | None] = mapped_column(Text)
     description: Mapped[str | None] = mapped_column(Text)
     location: Mapped[str | None] = mapped_column(Text)
@@ -81,6 +99,10 @@ class Opportunity(Base, OwnedMixin):
     match_analysis: Mapped[dict[str, Any]] = mapped_column(
         server_default=jsonb_default(), default=dict
     )
+    matched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    recommended_resume_id: Mapped[uuid.UUID | None] = mapped_column()
+    company_name: Mapped[str | None] = mapped_column(Text)  # hand-added opportunities
+    notes: Mapped[str | None] = mapped_column(Text)
 
 
 class Application(Base, OwnedMixin):

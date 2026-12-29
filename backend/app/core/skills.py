@@ -134,7 +134,10 @@ def _patterns() -> list[tuple[str, str, re.Pattern[str]]]:
                 flags = 0 if term in _CASE_SENSITIVE else re.I
                 escaped = re.escape(term)
                 # Word-ish boundaries that also work for names like C++, C#, .NET and Next.js.
-                pattern = re.compile(rf"(?<![\w+#.]){escaped}(?![\w+#-]|\.\w)", flags)
+                single = len(term) <= 2
+                before = r"(?<![\w+#.&'/-])" if single else r"(?<![\w+#.])"
+                after = r"(?![\w+#&'/-]|\.\w)" if single else r"(?![\w+#-]|\.\w)"
+                pattern = re.compile(rf"{before}{escaped}{after}", flags)
                 compiled.append((category, canonical, pattern))
     return compiled
 

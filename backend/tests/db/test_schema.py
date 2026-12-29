@@ -35,8 +35,12 @@ REQUIRED_TABLES = {
 }
 # Extra tables, each justified in docs/DATABASE.md.
 ADDED_TABLES = {"integration_secrets", "user_settings", "user_preferences", "resume_versions"}
+# Stored once for everyone (master plan D-21): signed-in users read, only the backend writes.
+SHARED_TABLES = {"job_listings", "listing_sources", "discovery_runs"}
+ADDED_TABLES |= SHARED_TABLES
 SPECIAL_TABLES = {"users", "activity_logs", "integration_secrets"}
-OWNER_TABLES = (REQUIRED_TABLES | ADDED_TABLES) - SPECIAL_TABLES
+OWNER_TABLES = (REQUIRED_TABLES | ADDED_TABLES) - SPECIAL_TABLES - SHARED_TABLES
+USER_TABLES = set(REQUIRED_TABLES | ADDED_TABLES) - {"users"} - SHARED_TABLES
 
 
 def test_all_required_tables_exist(engine: Engine) -> None:
@@ -68,7 +72,7 @@ def test_timestamps(table_name: str) -> None:
     assert ("updated_at" in columns) is (table_name != "activity_logs")
 
 
-@pytest.mark.parametrize("table_name", sorted(set(Base.metadata.tables) - {"users"}))
+@pytest.mark.parametrize("table_name", sorted(USER_TABLES))
 def test_every_row_has_an_owner_and_goes_when_the_owner_goes(table_name: str) -> None:
     table = Base.metadata.tables[table_name]
     assert table.columns["user_id"].nullable is False
@@ -81,12 +85,15 @@ def test_every_row_has_an_owner_and_goes_when_the_owner_goes(table_name: str) ->
     assert owner_keys[0].ondelete == "CASCADE"
 
 
-@pytest.mark.parametrize("table_name", sorted(set(Base.metadata.tables) - {"users"}))
+@pytest.mark.parametrize("table_name", sorted(USER_TABLES))
 def test_references_between_user_tables_include_the_owner(table_name: str) -> None:
     """Without user_id in the key, one user could point a row at another user's record."""
     table = Base.metadata.tables[table_name]
     for constraint in table.foreign_key_constraints:
-        if constraint.referred_table.name == "users":
+        if (
+            constraint.referred_table.name == "users"
+            or constraint.referred_table.name in SHARED_TABLES
+        ):
             continue
         assert "user_id" in constraint.column_keys, constraint.name
 
@@ -131,6 +138,19 @@ def test_owner_tables_have_one_policy_checking_read_and_write(engine: Engine) ->
         assert "auth.uid()" in qual, table
         assert "user_id" in with_check, table
         assert "auth.uid()" in with_check, table
+
+
+@pytest.mark.parametrize("table_name", sorted(SHARED_TABLES))
+def test_shared_tables_are_read_only_for_users(engine: Engine, table_name: str) -> None:
+    assert "user_id" not in Base.metadata.tables[table_name].columns
+    policies = _policies(engine)[table_name]
+    assert [cmd for cmd, _, _ in policies] == ["SELECT"]
+    granted = {
+        privilege
+        for privilege in ("SELECT", "INSERT", "UPDATE", "DELETE")
+        if _has_privilege(engine, "authenticated", table_name, privilege)
+    }
+    assert granted == {"SELECT"}
 
 
 def test_special_table_policies(engine: Engine) -> None:

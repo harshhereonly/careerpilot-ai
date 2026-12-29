@@ -7,6 +7,7 @@ from app.models.contacts import (
     EmailVerification,
     SuppressionEntry,
 )
+from app.models.discovery import DiscoveryRun, JobListing, ListingSource
 from app.models.documents import Attachment, Resume, ResumeSkill, ResumeVersion
 from app.models.identity import (
     ActivityLog,
@@ -32,6 +33,9 @@ __all__ = [
     "ActivityLog",
     "Application",
     "Attachment",
+    "DiscoveryRun",
+    "JobListing",
+    "ListingSource",
     "Base",
     "CandidateFact",
     "CandidateProfile",

@@ -536,7 +536,8 @@ class TestDeletionBehaviour:
     def test_seed_covers_every_owned_table(self) -> None:
         covered = {model.__table__.name for model in ALL_USER_MODELS}
 
-        assert covered == set(Base.metadata.tables) - {"users"}
+        shared = {"job_listings", "listing_sources", "discovery_runs"}
+        assert covered == set(Base.metadata.tables) - {"users"} - shared
 
 
 class TestOtherRules:
