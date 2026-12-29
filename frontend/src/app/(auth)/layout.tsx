@@ -1,4 +1,5 @@
 import { CompassIcon } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
@@ -11,6 +12,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         CareerPilot AI
       </div>
       <div className="w-full max-w-sm">{children}</div>
+      <Link
+        href="/dashboard"
+        className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+      >
+        Continue without an account
+      </Link>
     </main>
   );
 }

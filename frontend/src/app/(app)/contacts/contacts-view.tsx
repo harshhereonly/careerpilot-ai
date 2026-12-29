@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { BanIcon, PlusIcon, UploadIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -27,7 +29,6 @@ import {
   useContacts,
   type ContactFilters,
 } from "@/lib/api/contacts";
-import { publicConfig } from "@/lib/config";
 
 const STATUS_OPTIONS = Object.entries(CONTACT_STATUS_LABELS).map(([value, label]) => ({
   value,
@@ -39,6 +40,7 @@ const EMAIL_OPTIONS = Object.entries(EMAIL_STATUS_LABELS).map(([value, label]) =
 }));
 
 export function ContactsView() {
+  const signedIn = useSignedIn();
   const [filters, setFilters] = useState<ContactFilters>({});
   const [panel, setPanel] = useState<"add" | "import" | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -55,14 +57,14 @@ export function ContactsView() {
             <Button
               size="sm"
               variant="outline"
-              disabled={!publicConfig.authEnabled}
+              disabled={!signedIn}
               onClick={() => setPanel(panel === "import" ? null : "import")}
             >
               <UploadIcon /> Import CSV
             </Button>
             <Button
               size="sm"
-              disabled={!publicConfig.authEnabled}
+              disabled={!signedIn}
               onClick={() => setPanel(panel === "add" ? null : "add")}
             >
               <PlusIcon /> Add contact
@@ -114,7 +116,7 @@ export function ContactsView() {
               onChange={(v) => set({ email_status: v || undefined })}
             />
           </div>
-          {publicConfig.authEnabled && contacts.isPending ? <LoadingRows /> : null}
+          {signedIn && contacts.isPending ? <LoadingRows /> : null}
           {contacts.isError ? <ErrorState error={contacts.error} /> : null}
           {(contacts.data ?? []).length === 0 && !contacts.isPending ? (
             <EmptyState icon={UsersIcon} title="No contacts yet">

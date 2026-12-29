@@ -49,7 +49,7 @@ Phase 1.
 | --- | --- |
 | 0 Setup | ✅ structure, tooling, both apps start |
 | 1 Database and auth | ✅ verified on Supabase, including a real Supabase-issued token on the live site |
-| 2 Frontend foundation | ✅ approved 2026-12-29. Live at https://careerpilot-ai-six-hazel.vercel.app, API at https://careerpilot-api-z9q7.onrender.com. Then: public landing page, dashboard at `/dashboard`, and **preview mode** (sign-in paused at your request; set `NEXT_PUBLIC_AUTH_ENABLED=true` in Vercel and redeploy to switch it back on) |
+| 2 Frontend foundation | ✅ approved 2026-12-29. Live at https://careerpilot-ai-six-hazel.vercel.app, API at https://careerpilot-api-z9q7.onrender.com. Then: public landing page, dashboard at `/dashboard`, and **preview mode** (sign-in paused at your request; set `NEXT_PUBLIC_AUTH_ENABLED=true` in Vercel and redeploy to switch it back on). With sign-in on, signing in stays **optional**: anyone can open every page, and data loads and saves only after sign-in |
 
 ## Phase 1 results
 

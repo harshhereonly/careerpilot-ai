@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { MailSearchIcon, SearchIcon, ShieldCheckIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -18,9 +20,9 @@ import {
   useEmailDiscovery,
   type Candidate,
 } from "@/lib/api/contacts";
-import { publicConfig } from "@/lib/config";
 
 export function EmailDiscoveryView() {
+  const signedIn = useSignedIn();
   const usage = useDiscoveryUsage();
   const companies = useCompanies();
   const discovery = useEmailDiscovery();
@@ -74,7 +76,7 @@ export function EmailDiscoveryView() {
         description="Find and verify work email addresses through an authorized provider. Every lookup is counted against a daily limit."
       />
       <PreviewNotice />
-      {publicConfig.authEnabled && usage.data ? (
+      {signedIn && usage.data ? (
         <Card>
           <CardContent className="flex flex-wrap items-center gap-3 pt-4 text-sm">
             {configured ? (
@@ -93,7 +95,7 @@ export function EmailDiscoveryView() {
           </CardContent>
         </Card>
       ) : null}
-      {publicConfig.authEnabled && usage.data && !configured ? (
+      {signedIn && usage.data && !configured ? (
         <p className="text-sm text-muted-foreground">
           Email lookup needs a Hunter.io API key on the server (HUNTER_API_KEY). Until then you can
           still add emails yourself on Contacts.

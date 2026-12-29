@@ -1,10 +1,11 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend, query } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 const matchSchema = z.object({
   opportunity_id: z.string(),
@@ -98,19 +99,21 @@ export type Filters = {
 };
 
 export function useListings(filters: Filters) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["listings", filters],
     queryFn: () => apiFetch(`/api/v1/listings${query({ page_size: 20, ...filters })}`, pageSchema),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
     placeholderData: keepPreviousData,
   });
 }
 
 export function useListing(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["listing", id],
     queryFn: () => apiFetch(`/api/v1/listings/${id}`, listingDetailSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 
@@ -148,10 +151,11 @@ const sourceStatusSchema = z.object({
 });
 
 export function useDiscoveryStatus() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["discovery-status"],
     queryFn: () => apiFetch("/api/v1/discovery/status", sourceStatusSchema),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
     staleTime: 60_000,
   });
 }
@@ -196,6 +200,7 @@ export const opportunitySchema = z.object({
 export type Opportunity = z.infer<typeof opportunitySchema>;
 
 export function useMyOpportunities(status: string[], q: string) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["opportunities", status, q],
     queryFn: () =>
@@ -203,7 +208,7 @@ export function useMyOpportunities(status: string[], q: string) {
         `/api/v1/opportunities?${status.map((s) => `status=${s}`).join("&")}${q ? `&q=${encodeURIComponent(q)}` : ""}`,
         z.array(opportunitySchema),
       ),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 

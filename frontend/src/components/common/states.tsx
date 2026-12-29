@@ -7,7 +7,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
+import { useAuth } from "@/components/auth/auth-provider";
+import { SignInLink } from "@/components/auth/sign-in-link";
 
 export function PageHeader({
   title,
@@ -79,9 +80,24 @@ export function LoadingRows({ rows = 3 }: { rows?: number }) {
   );
 }
 
-/** Shown on data pages while sign-in is paused: the UI is visible, but nothing loads or saves. */
+/**
+ * Shown on data pages when nothing can load: either sign-in is paused (preview mode) or the
+ * visitor has not signed in. Signing in is optional, so pages stay open either way.
+ */
 export function PreviewNotice() {
-  if (publicConfig.authEnabled) return null;
+  const { state } = useAuth();
+  if (state.status === "signed-in" || state.status === "loading") return null;
+  if (state.status === "signed-out") {
+    return (
+      <Alert>
+        <AlertTitle>You are not signed in</AlertTitle>
+        <AlertDescription>
+          You can look around freely. <SignInLink className="font-medium underline" /> to load and
+          save your own data.
+        </AlertDescription>
+      </Alert>
+    );
+  }
   return (
     <Alert>
       <AlertTitle>Preview mode</AlertTitle>

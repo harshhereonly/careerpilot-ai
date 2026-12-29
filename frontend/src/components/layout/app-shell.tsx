@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { AuthProvider, useAuth } from "@/components/auth/auth-provider";
+import { SignInLink } from "@/components/auth/sign-in-link";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
@@ -31,6 +32,14 @@ function Header() {
 
 function PreviewBanner() {
   const { state } = useAuth();
+  if (state.status === "signed-out") {
+    return (
+      <div className="border-b bg-muted/60 px-4 py-2 text-center text-xs text-muted-foreground">
+        Browsing without an account.{" "}
+        <SignInLink className="font-medium text-foreground underline" /> to load and save your data.
+      </div>
+    );
+  }
   if (state.status !== "preview") return null;
   return (
     <div className="border-b bg-muted/60 px-4 py-2 text-center text-xs text-muted-foreground">
@@ -41,8 +50,8 @@ function PreviewBanner() {
 
 function Content({ children }: { children: ReactNode }) {
   const { state } = useAuth();
-  // Render nothing user-specific until the session is known; signed-out users are redirected.
-  if (state.status !== "signed-in" && state.status !== "preview") {
+  // Render nothing user-specific until the session is known. Signed-out visitors see the pages.
+  if (state.status === "loading") {
     return (
       <div className="grid gap-4 p-6" aria-busy="true">
         <Skeleton className="h-8 w-48" />

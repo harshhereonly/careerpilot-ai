@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -26,18 +28,19 @@ import {
   type ProfileBundle,
   type ProfileInput,
 } from "@/lib/api/profile";
-import { publicConfig } from "@/lib/config";
 
 const STEPS = ["About you", "Skills", "Preferences", "Resume"] as const;
 
 export function OnboardingWizard() {
+  const signedIn = useSignedIn();
   const query = useProfile();
-  if (publicConfig.authEnabled && query.isPending) return <LoadingRows rows={4} />;
+  if (signedIn && query.isPending) return <LoadingRows rows={4} />;
   if (query.isError) return <ErrorState error={query.error} />;
   return <Steps data={query.data ?? EMPTY_BUNDLE} />;
 }
 
 function Steps({ data }: { data: ProfileBundle }) {
+  const signedIn = useSignedIn();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<ProfileInput>(toProfileInput(data.profile));
@@ -49,7 +52,7 @@ function Steps({ data }: { data: ProfileBundle }) {
   const error = saveProfile.error ?? savePrefs.error ?? complete.error;
 
   async function next() {
-    if (!publicConfig.authEnabled) {
+    if (!signedIn) {
       setStep((s) => Math.min(s + 1, STEPS.length - 1));
       return;
     }

@@ -1,11 +1,12 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend } from "@/lib/api/client";
 import { draftDetailSchema } from "@/lib/api/writing";
-import { publicConfig } from "@/lib/config";
 
 export const gmailStatusSchema = z.object({
   configured: z.boolean(),
@@ -90,14 +91,16 @@ const followUpRowSchema = followUpSchema.extend({
 const countsSchema = z.record(z.string(), z.number());
 
 export function useGmailStatus() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["gmail-status"],
     queryFn: () => apiFetch("/api/v1/gmail/status", gmailStatusSchema),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useConversations(status = "") {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["conversations", status],
     queryFn: () =>
@@ -105,23 +108,25 @@ export function useConversations(status = "") {
         `/api/v1/conversations${status ? `?status=${status}` : ""}`,
         z.array(conversationSchema),
       ),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useConversation(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["conversation", id],
     queryFn: () => apiFetch(`/api/v1/conversations/${id}`, conversationDetailSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 
 export function useFollowUps() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["follow-ups"],
     queryFn: () => apiFetch("/api/v1/follow-ups", z.array(followUpRowSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 

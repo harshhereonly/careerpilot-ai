@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { DownloadIcon, FileTextIcon, PlusIcon, SparklesIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -28,9 +30,9 @@ import {
   useWritingStatus,
   type LetterDetail,
 } from "@/lib/api/writing";
-import { publicConfig } from "@/lib/config";
 
 export function CoverLettersView() {
+  const signedIn = useSignedIn();
   const letters = useLetters();
   const [open, setOpen] = useState<string | null>(null);
   const [mode, setMode] = useState<"generate" | "write" | null>(null);
@@ -44,14 +46,14 @@ export function CoverLettersView() {
             <Button
               size="sm"
               variant="outline"
-              disabled={!publicConfig.authEnabled}
+              disabled={!signedIn}
               onClick={() => setMode(mode === "write" ? null : "write")}
             >
               <PlusIcon /> Write my own
             </Button>
             <Button
               size="sm"
-              disabled={!publicConfig.authEnabled}
+              disabled={!signedIn}
               onClick={() => setMode(mode === "generate" ? null : "generate")}
             >
               <SparklesIcon /> Generate
@@ -85,7 +87,7 @@ export function CoverLettersView() {
         </>
       ) : (
         <>
-          {publicConfig.authEnabled && letters.isPending ? <LoadingRows /> : null}
+          {signedIn && letters.isPending ? <LoadingRows /> : null}
           {letters.isError ? <ErrorState error={letters.error} /> : null}
           {(letters.data ?? []).length === 0 && !letters.isPending ? (
             <EmptyState icon={FileTextIcon} title="No cover letters yet">

@@ -1,10 +1,11 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 const issueSchema = z.object({
   code: z.string(),
@@ -92,15 +93,17 @@ export const TONES = [
 ];
 
 export function useWritingStatus() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["writing-status"],
     queryFn: () => apiFetch("/api/v1/writing/status", z.object({ ai_configured: z.boolean() })),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
     staleTime: 300_000,
   });
 }
 
 export function useDrafts(status: string[] = []) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["drafts", status],
     queryFn: () =>
@@ -108,23 +111,25 @@ export function useDrafts(status: string[] = []) {
         `/api/v1/email-drafts?${status.map((s) => `status=${s}`).join("&")}`,
         z.array(draftSchema),
       ),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useReviewQueue() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["drafts", "review-queue"],
     queryFn: () => apiFetch("/api/v1/review-queue", z.array(draftSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useDraft(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["draft", id],
     queryFn: () => apiFetch(`/api/v1/email-drafts/${id}`, draftDetailSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 
@@ -204,18 +209,20 @@ export const letterDetailSchema = letterSchema.extend({
 export type LetterDetail = z.infer<typeof letterDetailSchema>;
 
 export function useLetters() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["letters"],
     queryFn: () => apiFetch("/api/v1/cover-letters", z.array(letterSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useLetter(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["letter", id],
     queryFn: () => apiFetch(`/api/v1/cover-letters/${id}`, letterDetailSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 

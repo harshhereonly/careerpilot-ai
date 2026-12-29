@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { ClipboardListIcon, ExternalLinkIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -34,7 +36,6 @@ import {
 } from "@/lib/api/applications";
 import { errorMessage } from "@/lib/api/client";
 import { useResumes } from "@/lib/api/resumes";
-import { publicConfig } from "@/lib/config";
 
 const ACTIVE = [
   "interested",
@@ -49,6 +50,7 @@ const STATUS_OPTIONS = APPLICATION_STATUSES.map((s) => ({ value: s.value, label:
 const OUTREACH_OPTIONS = OUTREACH_STATUSES.map((s) => ({ value: s.value, label: s.label }));
 
 export function ApplicationsView() {
+  const signedIn = useSignedIn();
   const apps = useApplications();
   const [filter, setFilter] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -97,7 +99,7 @@ export function ApplicationsView() {
           {errorMessage(update.error)}
         </p>
       ) : null}
-      {publicConfig.authEnabled && apps.isPending ? <LoadingRows /> : null}
+      {signedIn && apps.isPending ? <LoadingRows /> : null}
       {apps.isError ? <ErrorState error={apps.error} /> : null}
       {list.length === 0 && !apps.isPending ? (
         <EmptyState icon={ClipboardListIcon} title="No applications here">

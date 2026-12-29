@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useState } from "react";
 
 import {
@@ -25,11 +27,11 @@ import {
   type ProfileBundle,
   type ProfileInput,
 } from "@/lib/api/profile";
-import { publicConfig } from "@/lib/config";
 
 export function ProfileView() {
+  const signedIn = useSignedIn();
   const query = useProfile();
-  if (publicConfig.authEnabled && query.isPending) return <LoadingRows rows={4} />;
+  if (signedIn && query.isPending) return <LoadingRows rows={4} />;
   if (query.isError) return <ErrorState error={query.error} />;
   // Keyed so the editors start from fresh server data after each load.
   const data = query.data ?? EMPTY_BUNDLE;
@@ -37,6 +39,7 @@ export function ProfileView() {
 }
 
 function Editors({ data }: { data: ProfileBundle }) {
+  const signedIn = useSignedIn();
   const [profile, setProfile] = useState<ProfileInput>(toProfileInput(data.profile));
   const [prefs, setPrefs] = useState<Preferences>(data.preferences);
   const saveProfile = useSaveProfile();
@@ -49,7 +52,7 @@ function Editors({ data }: { data: ProfileBundle }) {
         description="Used to rank opportunities for you and to ground every AI draft in facts you confirmed."
       />
       <PreviewNotice />
-      {data.missing.length > 0 && publicConfig.authEnabled ? (
+      {data.missing.length > 0 && signedIn ? (
         <p className="text-sm text-muted-foreground">
           Still worth filling in: {data.missing.map((m) => m.replaceAll("_", " ")).join(", ")}.
         </p>
@@ -66,7 +69,7 @@ function Editors({ data }: { data: ProfileBundle }) {
               <ProfileForm value={profile} onChange={setProfile} />
               <div className="flex items-center gap-3">
                 <Button
-                  disabled={!publicConfig.authEnabled || saveProfile.isPending}
+                  disabled={!signedIn || saveProfile.isPending}
                   onClick={() => saveProfile.mutate(profile)}
                 >
                   Save profile
@@ -86,7 +89,7 @@ function Editors({ data }: { data: ProfileBundle }) {
               <PreferencesForm value={prefs} onChange={setPrefs} />
               <div className="flex items-center gap-3">
                 <Button
-                  disabled={!publicConfig.authEnabled || savePrefs.isPending}
+                  disabled={!signedIn || savePrefs.isPending}
                   onClick={() => savePrefs.mutate(prefs)}
                 >
                   Save preferences

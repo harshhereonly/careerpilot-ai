@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { CheckIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -9,7 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/lib/api/client";
 import { useFactMutations, useFacts } from "@/lib/api/resumes";
-import { publicConfig } from "@/lib/config";
 
 const CATEGORIES = [
   { value: "education", label: "Education" },
@@ -24,13 +25,14 @@ const CATEGORIES = [
 
 /** Facts are the only claims AI drafts may make about you. Suggested ones wait for your confirmation. */
 export function FactsPanel() {
+  const signedIn = useSignedIn();
   const facts = useFacts();
   const { add, edit, remove } = useFactMutations();
   const [category, setCategory] = useState("project");
   const [text, setText] = useState("");
   const error = add.error ?? edit.error ?? remove.error;
 
-  if (publicConfig.authEnabled && facts.isPending) return <LoadingRows />;
+  if (signedIn && facts.isPending) return <LoadingRows />;
   if (facts.isError) return <ErrorState error={facts.error} />;
   const list = facts.data ?? [];
   const pending = list.filter((f) => !f.verified).length;
@@ -55,7 +57,7 @@ export function FactsPanel() {
           placeholder="Built a React app used by 300 students"
         />
         <Button
-          disabled={!publicConfig.authEnabled || text.trim().length < 3 || add.isPending}
+          disabled={!signedIn || text.trim().length < 3 || add.isPending}
           onClick={() =>
             add.mutate({ category, fact: text.trim() }, { onSuccess: () => setText("") })
           }

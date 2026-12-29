@@ -1,5 +1,8 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+import { publicConfig } from "@/lib/config";
+
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { Suspense } from "react";
@@ -14,7 +17,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/lib/api/queries";
-import { publicConfig } from "@/lib/config";
 import { navItem } from "@/lib/navigation";
 
 const item = navItem("/settings");
@@ -35,6 +37,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 export function SettingsView() {
+  const signedIn = useSignedIn();
   const me = useMe();
   const { signOut } = useAuth();
   const { theme, setTheme } = useTheme();
@@ -49,9 +52,11 @@ export function SettingsView() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {!publicConfig.authEnabled ? (
+          {!signedIn ? (
             <p className="text-sm text-muted-foreground">
-              Sign-in is paused while CareerPilot is in preview, so there is no account to show.
+              {publicConfig.authEnabled
+                ? "You are browsing without an account. Sign in to see your account here."
+                : "Sign-in is paused while CareerPilot is in preview, so there is no account to show."}
             </p>
           ) : me.isError ? (
             <Alert variant="destructive">
@@ -101,7 +106,7 @@ export function SettingsView() {
         </CardContent>
       </Card>
 
-      {publicConfig.authEnabled ? (
+      {signedIn ? (
         <Card>
           <CardHeader>
             <CardTitle>Session</CardTitle>

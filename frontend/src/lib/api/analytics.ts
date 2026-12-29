@@ -1,10 +1,11 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 const counts = z.record(z.string(), z.number());
 const rate = z.number().nullable();
@@ -39,10 +40,11 @@ export const overviewSchema = z.object({
 export type Overview = z.infer<typeof overviewSchema>;
 
 export function useOverview(weeks: number) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["analytics-overview", weeks],
     queryFn: () => apiFetch(`/api/v1/analytics/overview?weeks=${weeks}`, overviewSchema),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 

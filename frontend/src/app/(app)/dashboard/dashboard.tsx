@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import {
   CalendarClockIcon,
   CircleXIcon,
@@ -16,7 +18,6 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 import { useProfile } from "@/lib/api/profile";
 import { useSummary, type Summary } from "@/lib/api/queries";
 import Link from "next/link";
@@ -31,14 +32,6 @@ const METRICS: { key: keyof Summary; label: string; icon: LucideIcon }[] = [
   { key: "rejections", label: "Rejections", icon: CircleXIcon },
   { key: "pending_drafts", label: "Pending drafts", icon: FileClockIcon },
   { key: "follow_ups_due", label: "Follow-ups due", icon: CalendarClockIcon },
-];
-
-const CHARTS = [
-  "Outreach activity",
-  "Reply rate",
-  "Positive response rate",
-  "Application status",
-  "Performance by email template",
 ];
 
 function describe(error: unknown): string {
@@ -66,6 +59,7 @@ function SetupPrompt() {
 }
 
 export function Dashboard() {
+  const signedIn = useSignedIn();
   const summary = useSummary();
 
   return (
@@ -95,7 +89,7 @@ export function Dashboard() {
                 {label}
               </CardDescription>
               <CardTitle className="text-2xl tabular-nums">
-                {!publicConfig.authEnabled ? (
+                {!signedIn ? (
                   "–"
                 ) : summary.isPending ? (
                   <Skeleton className="h-7 w-12" />
@@ -110,20 +104,19 @@ export function Dashboard() {
         ))}
       </section>
 
-      <section aria-label="Charts" className="grid gap-3 md:grid-cols-2">
-        {CHARTS.map((title) => (
-          <Card key={title}>
-            <CardHeader>
-              <CardTitle className="text-base">{title}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex h-40 items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground">
-                No chart yet. It will plot your real activity once outreach and analytics are built.
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </section>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Trends and rates</CardTitle>
+          <CardDescription>
+            Your funnel, weekly activity, reply and bounce rates, and follow-up results.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link href="/analytics" className={buttonVariants({ variant: "outline" })}>
+            Open Analytics
+          </Link>
+        </CardContent>
+      </Card>
     </div>
   );
 }

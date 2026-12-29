@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { CheckIcon, InboxIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -30,9 +32,9 @@ import {
   type DraftDetail,
 } from "@/lib/api/writing";
 import { useGmailMutations, useGmailStatus } from "@/lib/api/gmail";
-import { publicConfig } from "@/lib/config";
 
 export function ReviewView() {
+  const signedIn = useSignedIn();
   const queue = useReviewQueue();
   const params = useSearchParams();
   const [open, setOpen] = useState<string | null>(params.get("draft"));
@@ -44,7 +46,7 @@ export function ReviewView() {
         description="Read every email before it can be sent. Approval covers the exact text you read; any later edit needs a new approval."
       />
       <PreviewNotice />
-      {publicConfig.authEnabled && queue.isPending ? <LoadingRows /> : null}
+      {signedIn && queue.isPending ? <LoadingRows /> : null}
       {queue.isError ? <ErrorState error={queue.error} /> : null}
       {items.length === 0 && !queue.isPending ? (
         <EmptyState icon={InboxIcon} title="Nothing to review">

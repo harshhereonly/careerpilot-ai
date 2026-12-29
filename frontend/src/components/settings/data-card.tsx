@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation } from "@tanstack/react-query";
 import { DownloadIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
@@ -10,11 +12,11 @@ import { TextField } from "@/components/forms/fields";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch, apiSend, errorMessage } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 export const DELETE_PHRASE = "DELETE MY ACCOUNT";
 
 export function DataCard({ email }: { email: string | null }) {
+  const signedIn = useSignedIn();
   const { signOut } = useAuth();
   const [phrase, setPhrase] = useState("");
   const [typedEmail, setTypedEmail] = useState("");
@@ -62,7 +64,7 @@ export function DataCard({ email }: { email: string | null }) {
           <Button
             variant="outline"
             className="w-fit"
-            disabled={!publicConfig.authEnabled || exportData.isPending}
+            disabled={!signedIn || exportData.isPending}
             onClick={() => exportData.mutate()}
           >
             <DownloadIcon /> {exportData.isPending ? "Preparing…" : "Export my data"}

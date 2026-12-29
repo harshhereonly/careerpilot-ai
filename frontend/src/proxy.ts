@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { APP_HOME, AUTH_PAGES, isPublicPath, isSignedOutOnlyPath } from "@/lib/auth/paths";
+import { APP_HOME, AUTH_PAGES, isSignedOutOnlyPath } from "@/lib/auth/paths";
 import { missingPublicConfig, publicConfig } from "@/lib/config";
 
 /**
- * Runs before every page: refreshes the Supabase session cookies and keeps signed-out
- * visitors out of the app. This is a convenience gate for pages only. The API verifies
- * the token on every request itself and never relies on this check.
+ * Runs before every page: refreshes the Supabase session cookies and sends signed-in users
+ * away from the sign-in pages. It is not a security gate: the API verifies the token on
+ * every request itself.
  */
 export async function proxy(request: NextRequest) {
   // Preview mode: sign-in is paused, so the sign-in pages lead into the app instead.
@@ -39,13 +39,10 @@ export async function proxy(request: NextRequest) {
   // getClaims verifies the token signature (against the public JWKS), not just its presence.
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
-  const { pathname, search } = request.nextUrl;
+  const { pathname } = request.nextUrl;
 
-  if (!signedIn && !isPublicPath(pathname)) {
-    const login = new URL("/login", request.url);
-    if (pathname !== APP_HOME) login.searchParams.set("next", `${pathname}${search}`);
-    return redirectKeepingCookies(login, response);
-  }
+  // Signing in is optional: signed-out visitors may open every page. The pages load no data
+  // without a session, and the API refuses every data request without a valid token.
   if (signedIn && isSignedOutOnlyPath(pathname)) {
     return redirectKeepingCookies(new URL(APP_HOME, request.url), response);
   }

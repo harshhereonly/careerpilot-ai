@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { MailPlusIcon, SparklesIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -29,9 +31,9 @@ import {
   useDrafts,
   useWritingStatus,
 } from "@/lib/api/writing";
-import { publicConfig } from "@/lib/config";
 
 export function EmailGeneratorView() {
+  const signedIn = useSignedIn();
   const params = useSearchParams();
   const router = useRouter();
   const open = params.get("draft");
@@ -152,7 +154,7 @@ export function EmailGeneratorView() {
               <div className="flex items-center gap-2">
                 <Button
                   disabled={
-                    !publicConfig.authEnabled ||
+                    !signedIn ||
                     !status.data?.ai_configured ||
                     !form.contact_id ||
                     generate.isPending
@@ -171,7 +173,7 @@ export function EmailGeneratorView() {
           </Card>
           <section className="grid gap-2">
             <h2 className="font-medium">Your drafts</h2>
-            {publicConfig.authEnabled && drafts.isPending ? <LoadingRows /> : null}
+            {signedIn && drafts.isPending ? <LoadingRows /> : null}
             {drafts.isError ? <ErrorState error={drafts.error} /> : null}
             {(drafts.data ?? []).length === 0 && !drafts.isPending ? (
               <EmptyState icon={MailPlusIcon} title="No drafts yet">

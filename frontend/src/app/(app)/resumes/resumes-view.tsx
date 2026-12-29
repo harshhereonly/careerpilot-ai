@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { DownloadIcon, FileTextIcon, StarIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -23,13 +25,13 @@ import {
   useResumes,
   type Resume,
 } from "@/lib/api/resumes";
-import { publicConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 import { ResumeDetailPanel } from "./resume-detail";
 import { UploadZone } from "./upload-zone";
 
 export function ResumesView() {
+  const signedIn = useSignedIn();
   const resumes = useResumes();
   const [selected, setSelected] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function ResumesView() {
           {problem}
         </p>
       ) : null}
-      {publicConfig.authEnabled && resumes.isPending ? <LoadingRows /> : null}
+      {signedIn && resumes.isPending ? <LoadingRows /> : null}
       {resumes.isError ? <ErrorState error={resumes.error} /> : null}
       {list.length === 0 && !resumes.isPending ? (
         <EmptyState icon={FileTextIcon} title="No resumes yet">

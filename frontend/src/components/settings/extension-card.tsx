@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { PuzzleIcon } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -21,6 +23,7 @@ function runtime(): ChromeRuntime | null {
 
 /** Hands the signed-in session to the CareerPilot Capture extension, only when the user clicks. */
 export function ExtensionCard() {
+  const signedIn = useSignedIn();
   const params = useSearchParams();
   const requested = params.get("connect") === "extension" ? (params.get("id") ?? "") : "";
   const extensionId = publicConfig.extensionId || requested;
@@ -80,8 +83,12 @@ export function ExtensionCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">
-        {!publicConfig.authEnabled ? (
-          <p className="text-muted-foreground">Available once sign-in is turned on.</p>
+        {!signedIn ? (
+          <p className="text-muted-foreground">
+            {publicConfig.authEnabled
+              ? "Available once you sign in."
+              : "Available once sign-in is turned on."}
+          </p>
         ) : null}
         {unknownId ? (
           <p className="text-destructive">
@@ -94,7 +101,7 @@ export function ExtensionCard() {
         ) : null}
         <Button
           className="w-fit"
-          disabled={!publicConfig.authEnabled || !extensionId || unknownId || state === "busy"}
+          disabled={!signedIn || !extensionId || unknownId || state === "busy"}
           onClick={() => void connect()}
         >
           {state === "done" ? "Connected" : "Connect extension"}

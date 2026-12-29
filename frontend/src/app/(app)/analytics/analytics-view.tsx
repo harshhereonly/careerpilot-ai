@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { BarChart3Icon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
@@ -26,7 +28,6 @@ import { SelectField } from "@/components/forms/fields";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type Overview, percent, useOverview, weekLabel } from "@/lib/api/analytics";
 import { CANCEL_REASONS, CLASSIFICATIONS } from "@/lib/api/gmail";
-import { publicConfig } from "@/lib/config";
 
 const STAGES: Record<string, string> = {
   saved: "Saved",
@@ -52,6 +53,7 @@ const TOOLTIP = {
 };
 
 export function AnalyticsView() {
+  const signedIn = useSignedIn();
   const [weeks, setWeeks] = useState("12");
   const overview = useOverview(Number(weeks));
   const data = overview.data;
@@ -73,7 +75,7 @@ export function AnalyticsView() {
         }
       />
       <PreviewNotice />
-      {publicConfig.authEnabled && overview.isPending ? <LoadingRows rows={6} /> : null}
+      {signedIn && overview.isPending ? <LoadingRows rows={6} /> : null}
       {overview.isError ? <ErrorState error={overview.error} /> : null}
       {empty ? (
         <EmptyState icon={BarChart3Icon} title="No activity yet">

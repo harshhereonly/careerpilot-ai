@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { BookmarkIcon, ExternalLinkIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -22,7 +24,6 @@ import { Input } from "@/components/ui/input";
 import { statusLabel, useApplicationMutations } from "@/lib/api/applications";
 import { errorMessage } from "@/lib/api/client";
 import { TYPE_LABELS, useMyOpportunities, useOpportunityMutations } from "@/lib/api/opportunities";
-import { publicConfig } from "@/lib/config";
 
 const FILTERS = [
   { value: "saved,interested", label: "Saved and interested" },
@@ -33,6 +34,7 @@ const FILTERS = [
 const TYPES = Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }));
 
 export function SavedView() {
+  const signedIn = useSignedIn();
   const [filter, setFilter] = useState("saved,interested");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
@@ -48,11 +50,7 @@ export function SavedView() {
         title="Saved"
         description="Opportunities you saved or marked as interesting, plus any you add yourself."
         actions={
-          <Button
-            size="sm"
-            disabled={!publicConfig.authEnabled}
-            onClick={() => setAdding((a) => !a)}
-          >
+          <Button size="sm" disabled={!signedIn} onClick={() => setAdding((a) => !a)}>
             <PlusIcon /> Add an opportunity
           </Button>
         }
@@ -83,7 +81,7 @@ export function SavedView() {
           {errorMessage(error)}
         </p>
       ) : null}
-      {publicConfig.authEnabled && list.isPending ? <LoadingRows /> : null}
+      {signedIn && list.isPending ? <LoadingRows /> : null}
       {list.isError ? <ErrorState error={list.error} /> : null}
       {(list.data ?? []).length === 0 && !list.isPending ? (
         <EmptyState icon={BookmarkIcon} title="Nothing saved yet">

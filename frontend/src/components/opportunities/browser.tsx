@@ -1,5 +1,8 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+import { publicConfig } from "@/lib/config";
+
 import { BookmarkIcon, EyeOffIcon, RefreshCwIcon, SearchIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -28,7 +31,6 @@ import {
   useSetListingState,
   type Filters,
 } from "@/lib/api/opportunities";
-import { publicConfig } from "@/lib/config";
 import { navItem } from "@/lib/navigation";
 
 const WORK = [
@@ -71,6 +73,7 @@ const STATES = [
 ];
 
 export function OpportunityBrowser({ kind }: { kind: "internship" | "job" }) {
+  const signedIn = useSignedIn();
   const item = navItem(kind === "internship" ? "/internships" : "/jobs");
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Filters>({ kind, sort: "match", page: 1 });
@@ -98,7 +101,7 @@ export function OpportunityBrowser({ kind }: { kind: "internship" | "job" }) {
           <Button
             variant="outline"
             size="sm"
-            disabled={!publicConfig.authEnabled || rematch.isPending}
+            disabled={!signedIn || rematch.isPending}
             onClick={() => rematch.mutate()}
           >
             <RefreshCwIcon /> {rematch.isPending ? "Matching…" : "Re-match with my profile"}
@@ -196,7 +199,7 @@ export function OpportunityBrowser({ kind }: { kind: "internship" | "job" }) {
         />
       </div>
 
-      {publicConfig.authEnabled && listings.isPending ? <LoadingRows rows={5} /> : null}
+      {signedIn && listings.isPending ? <LoadingRows rows={5} /> : null}
       {listings.isError ? <ErrorState error={listings.error} /> : null}
       {setState.error ? (
         <p role="alert" className="text-sm text-destructive">
@@ -208,9 +211,11 @@ export function OpportunityBrowser({ kind }: { kind: "internship" | "job" }) {
           Try fewer filters. New listings arrive with each discovery run.
         </EmptyState>
       ) : null}
-      {!publicConfig.authEnabled ? (
+      {!signedIn ? (
         <EmptyState icon={item.icon} title="Sign in to see listings">
-          Listings and your match scores load once sign-in is turned on.
+          {publicConfig.authEnabled
+            ? "Listings and your match scores load once you sign in."
+            : "Listings and your match scores load once sign-in is turned on."}
         </EmptyState>
       ) : null}
 

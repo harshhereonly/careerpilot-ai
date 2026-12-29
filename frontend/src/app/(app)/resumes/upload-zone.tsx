@@ -1,21 +1,23 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { UploadIcon } from "lucide-react";
 import { useRef, useState, type DragEvent } from "react";
 
 import { Progress } from "@/components/ui/progress";
 import { errorMessage } from "@/lib/api/client";
 import { ACCEPTED_TYPES, checkFile, useUploadResume } from "@/lib/api/resumes";
-import { publicConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
 
 export function UploadZone({ onUploaded }: { onUploaded: (id: string) => void }) {
+  const signedIn = useSignedIn();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const upload = useUploadResume();
-  const disabled = !publicConfig.authEnabled || upload.isPending;
+  const disabled = !signedIn || upload.isPending;
 
   function start(file: File | undefined) {
     if (!file || disabled) return;

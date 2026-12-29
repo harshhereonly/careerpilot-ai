@@ -64,7 +64,7 @@ export default function LandingPage() {
                 Sign in
               </Link>
             ) : null}
-            <Link href={AUTH ? "/register" : "/dashboard"} className={buttonVariants()}>
+            <Link href="/dashboard" className={buttonVariants()}>
               Get started
             </Link>
           </nav>
@@ -82,18 +82,15 @@ export default function LandingPage() {
               reply, while you decide what actually gets sent.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link
-                href={AUTH ? "/register" : "/dashboard"}
-                className={cn(buttonVariants({ size: "lg" }), "px-6")}
-              >
-                {AUTH ? "Create a free account" : "Open the app"}
+              <Link href="/dashboard" className={cn(buttonVariants({ size: "lg" }), "px-6")}>
+                Open the app
               </Link>
               {AUTH ? (
                 <Link
-                  href="/login"
+                  href="/register"
                   className={cn(buttonVariants({ variant: "outline", size: "lg" }), "px-6")}
                 >
-                  I already have an account
+                  Create a free account
                 </Link>
               ) : null}
             </div>
@@ -135,20 +132,21 @@ export default function LandingPage() {
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <span>CareerPilot AI · You stay in control of every email.</span>
-          {AUTH ? (
-            <div className="flex gap-4">
-              <Link href="/login" className="hover:text-foreground">
-                Sign in
-              </Link>
-              <Link href="/register" className="hover:text-foreground">
-                Create account
-              </Link>
-            </div>
-          ) : (
+          <div className="flex gap-4">
             <Link href="/dashboard" className="hover:text-foreground">
               Open the app
             </Link>
-          )}
+            {AUTH ? (
+              <>
+                <Link href="/login" className="hover:text-foreground">
+                  Sign in
+                </Link>
+                <Link href="/register" className="hover:text-foreground">
+                  Create account
+                </Link>
+              </>
+            ) : null}
+          </div>
         </div>
       </footer>
     </div>

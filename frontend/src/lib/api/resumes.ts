@@ -1,11 +1,12 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend, apiUpload } from "@/lib/api/client";
 import { bundleSchema } from "@/lib/api/profile";
-import { publicConfig } from "@/lib/config";
 
 export const resumeSchema = z.object({
   id: z.string(),
@@ -82,18 +83,20 @@ const keys = {
 };
 
 export function useResumes() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: keys.list,
     queryFn: () => apiFetch("/api/v1/resumes", z.array(resumeSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useResume(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: keys.one(id ?? ""),
     queryFn: () => apiFetch(`/api/v1/resumes/${id}`, resumeDetailSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 
@@ -204,10 +207,11 @@ export function useImportSkills() {
 }
 
 export function useFacts() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: keys.facts,
     queryFn: () => apiFetch("/api/v1/profile/facts", z.array(factSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 

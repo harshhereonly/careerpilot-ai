@@ -1,11 +1,12 @@
 "use client";
 
-import { LogOutIcon, SettingsIcon } from "lucide-react";
+import { LogInIcon, LogOutIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 
 import { useAuth } from "@/components/auth/auth-provider";
+import { SignInLink } from "@/components/auth/sign-in-link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +29,14 @@ export function initialsFor(email: string): string {
 export function UserMenu() {
   const { state, signOut } = useAuth();
   if (state.status === "preview") return <Badge variant="secondary">Preview</Badge>;
+  if (state.status === "signed-out") {
+    return (
+      <SignInLink className={buttonVariants({ size: "sm" })}>
+        <LogInIcon />
+        Sign in
+      </SignInLink>
+    );
+  }
   if (state.status !== "signed-in") return <Skeleton className="size-8 rounded-full" />;
 
   return (

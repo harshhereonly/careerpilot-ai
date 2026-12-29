@@ -1,10 +1,11 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 const educationSchema = z.object({
   institution: z.string(),
@@ -103,10 +104,11 @@ export const EMPTY_BUNDLE: ProfileBundle = {
 const key = ["profile"] as const;
 
 export function useProfile() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: key,
     queryFn: () => apiFetch("/api/v1/profile", bundleSchema),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 

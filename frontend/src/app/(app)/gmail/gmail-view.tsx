@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { MailIcon, RefreshCwIcon, UnplugIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -27,7 +29,6 @@ import {
   useGmailMutations,
   useGmailStatus,
 } from "@/lib/api/gmail";
-import { publicConfig } from "@/lib/config";
 
 const CONNECT_ERRORS: Record<string, string> = {
   denied: "You cancelled the Google sign-in.",
@@ -39,6 +40,7 @@ const CONNECT_ERRORS: Record<string, string> = {
 };
 
 export function GmailView() {
+  const signedIn = useSignedIn();
   const params = useSearchParams();
   const status = useGmailStatus();
   const m = useGmailMutations();
@@ -63,7 +65,7 @@ export function GmailView() {
           {CONNECT_ERRORS[connectError] ?? "Gmail could not be connected. Try again."}
         </p>
       ) : null}
-      {publicConfig.authEnabled && status.isPending ? <LoadingRows /> : null}
+      {signedIn && status.isPending ? <LoadingRows /> : null}
       {status.isError ? <ErrorState error={status.error} /> : null}
       <Card>
         <CardHeader>
@@ -210,6 +212,7 @@ function SendingSettings({ status }: { status: GmailStatus }) {
 }
 
 function FollowUps() {
+  const signedIn = useSignedIn();
   const followUps = useFollowUps();
   const m = useGmailMutations();
   const rows = followUps.data ?? [];
@@ -221,7 +224,7 @@ function FollowUps() {
           <Button
             size="sm"
             variant="outline"
-            disabled={!publicConfig.authEnabled || m.prepare.isPending}
+            disabled={!signedIn || m.prepare.isPending}
             onClick={() => m.prepare.mutate()}
           >
             Prepare due follow-ups

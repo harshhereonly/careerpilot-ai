@@ -1,10 +1,11 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend, apiUpload, query } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 export const EMAIL_STATUS_LABELS: Record<string, string> = {
   verified: "Verified",
@@ -120,34 +121,38 @@ export type ContactFilters = {
 };
 
 export function useContacts(filters: ContactFilters = {}) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["contacts", filters],
     queryFn: () => apiFetch(`/api/v1/contacts${query(filters)}`, z.array(contactSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useContact(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["contact", id],
     queryFn: () => apiFetch(`/api/v1/contacts/${id}`, contactCreatedSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 
 export function useCompanies(q?: string) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["companies", q ?? ""],
     queryFn: () => apiFetch(`/api/v1/companies${query({ q })}`, z.array(companySchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useSuppression() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["suppression"],
     queryFn: () => apiFetch("/api/v1/suppression", z.array(suppressionSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
@@ -268,6 +273,7 @@ export const researchSchema = z.object({
 export type Research = z.infer<typeof researchSchema>;
 
 export function useResearchStatus() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["research-status"],
     queryFn: () =>
@@ -279,16 +285,17 @@ export function useResearchStatus() {
           ai_summaries: z.boolean(),
         }),
       ),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
     staleTime: 300_000,
   });
 }
 
 export function useResearch(companyId: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["research", companyId],
     queryFn: () => apiFetch(`/api/v1/companies/${companyId}/research`, z.array(researchSchema)),
-    enabled: publicConfig.authEnabled && Boolean(companyId),
+    enabled: signedIn && Boolean(companyId),
   });
 }
 
@@ -326,6 +333,7 @@ const candidateSchema = z.object({
 export type Candidate = z.infer<typeof candidateSchema>;
 
 export function useDiscoveryUsage() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["email-discovery", "status"],
     queryFn: () =>
@@ -339,7 +347,7 @@ export function useDiscoveryUsage() {
           usage: z.record(z.string(), z.object({ today: z.number(), last_30_days: z.number() })),
         }),
       ),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   use,
@@ -29,13 +29,11 @@ type AuthContextValue = { state: AuthState; signOut: () => Promise<void> };
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 /**
- * Tracks the browser session for the app shell. The proxy already keeps signed-out
- * visitors away; this covers what happens later in the tab: sign-out elsewhere, an
- * expired refresh token, or signing out from the user menu.
+ * Tracks the browser session for the app shell. Signing in is optional: signed-out
+ * visitors can open every page, and data loads only once they sign in.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const pathname = usePathname();
   const queryClient = useQueryClient();
   const [state, setState] = useState<AuthState>(
     publicConfig.authEnabled ? { status: "loading" } : { status: "preview" },
@@ -61,14 +59,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (state.status !== "signed-out") return;
     queryClient.clear(); // never show one user's cached data to the next
     if (signingOut.current) {
-      // Signing out on purpose goes to the public home page, not back to sign-in.
+      // Signing out on purpose goes to the public home page.
       signingOut.current = false;
       router.replace("/");
-      return;
     }
-    const next = pathname === "/dashboard" ? "" : `?next=${encodeURIComponent(pathname)}`;
-    router.replace(`/login${next}`);
-  }, [state.status, pathname, queryClient, router]);
+    // Otherwise stay put: signing in is optional, pages work without an account.
+  }, [state.status, queryClient, router]);
 
   const signOut = useCallback(async () => {
     if (!publicConfig.authEnabled) return;
@@ -84,4 +80,10 @@ export function useAuth(): AuthContextValue {
   const value = use(AuthContext);
   if (!value) throw new Error("useAuth must be used inside AuthProvider");
   return value;
+}
+
+/** True once a session is known. Data queries and saving wait for this. */
+export function useSignedIn(): boolean {
+  const value = use(AuthContext);
+  return value?.state.status === "signed-in";
 }

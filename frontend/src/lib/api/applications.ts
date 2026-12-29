@@ -1,10 +1,11 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch, apiSend } from "@/lib/api/client";
-import { publicConfig } from "@/lib/config";
 
 export const APPLICATION_STATUSES = [
   { value: "interested", label: "Interested" },
@@ -69,18 +70,20 @@ export const applicationDetailSchema = applicationSchema.extend({
 export type ApplicationDetail = z.infer<typeof applicationDetailSchema>;
 
 export function useApplications() {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["applications"],
     queryFn: () => apiFetch("/api/v1/applications", z.array(applicationSchema)),
-    enabled: publicConfig.authEnabled,
+    enabled: signedIn,
   });
 }
 
 export function useApplication(id: string | null) {
+  const signedIn = useSignedIn();
   return useQuery({
     queryKey: ["application", id],
     queryFn: () => apiFetch(`/api/v1/applications/${id}`, applicationDetailSchema),
-    enabled: publicConfig.authEnabled && Boolean(id),
+    enabled: signedIn && Boolean(id),
   });
 }
 

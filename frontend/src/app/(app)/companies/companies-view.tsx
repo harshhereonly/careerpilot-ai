@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { Building2Icon, ExternalLinkIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -36,9 +38,9 @@ import {
   type Company,
   type Research,
 } from "@/lib/api/contacts";
-import { publicConfig } from "@/lib/config";
 
 export function CompaniesView() {
+  const signedIn = useSignedIn();
   const [q, setQ] = useState("");
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -51,11 +53,7 @@ export function CompaniesView() {
         title="Companies"
         description="Companies you track, with research gathered from cited web sources."
         actions={
-          <Button
-            size="sm"
-            disabled={!publicConfig.authEnabled}
-            onClick={() => setAdding((a) => !a)}
-          >
+          <Button size="sm" disabled={!signedIn} onClick={() => setAdding((a) => !a)}>
             <PlusIcon /> Add company
           </Button>
         }
@@ -67,7 +65,7 @@ export function CompaniesView() {
         aria-label="Search companies"
         onChange={(e) => setQ(e.target.value)}
       />
-      {publicConfig.authEnabled && companies.isPending ? <LoadingRows /> : null}
+      {signedIn && companies.isPending ? <LoadingRows /> : null}
       {companies.isError ? <ErrorState error={companies.error} /> : null}
       {companies.data?.length === 0 ? (
         <EmptyState icon={Building2Icon} title="No companies yet">

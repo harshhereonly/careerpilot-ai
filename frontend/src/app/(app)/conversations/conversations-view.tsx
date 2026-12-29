@@ -1,5 +1,7 @@
 "use client";
 
+import { useSignedIn } from "@/components/auth/auth-provider";
+
 import { MessagesSquareIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -24,7 +26,6 @@ import {
   useConversations,
   useGmailMutations,
 } from "@/lib/api/gmail";
-import { publicConfig } from "@/lib/config";
 
 const STATUS_OPTIONS = [
   { value: "open", label: "Waiting for a reply" },
@@ -34,6 +35,7 @@ const STATUS_OPTIONS = [
 ];
 
 export function ConversationsView() {
+  const signedIn = useSignedIn();
   const params = useSearchParams();
   const [status, setStatus] = useState("");
   const [open, setOpen] = useState<string | null>(params.get("c"));
@@ -55,7 +57,7 @@ export function ConversationsView() {
           onChange={setStatus}
         />
       </div>
-      {publicConfig.authEnabled && conversations.isPending ? <LoadingRows /> : null}
+      {signedIn && conversations.isPending ? <LoadingRows /> : null}
       {conversations.isError ? <ErrorState error={conversations.error} /> : null}
       {rows.length === 0 && !conversations.isPending ? (
         <EmptyState icon={MessagesSquareIcon} title="No conversations yet">
