@@ -21,7 +21,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   {
     title: "Overview",
-    href: "/",
+    href: "/dashboard",
     icon: LayoutDashboardIcon,
     description: "Your outreach at a glance.",
   },
@@ -76,6 +76,5 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 export function navItemFor(pathname: string): NavItem | undefined {
-  if (pathname === "/") return NAV_ITEMS[0];
-  return NAV_ITEMS.find((item) => item.href !== "/" && pathname.startsWith(item.href));
+  return NAV_ITEMS.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
 }

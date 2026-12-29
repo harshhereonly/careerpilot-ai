@@ -18,8 +18,10 @@ describe("navigation", () => {
   });
 
   it("finds the active section, including nested paths", () => {
-    expect(navItemFor("/")?.title).toBe("Overview");
+    expect(navItemFor("/dashboard")?.title).toBe("Overview");
     expect(navItemFor("/contacts/123")?.title).toBe("Contacts");
     expect(navItemFor("/nowhere")).toBeUndefined();
+    expect(navItemFor("/")).toBeUndefined();
+    expect(navItemFor("/contactsx")).toBeUndefined();
   });
 });

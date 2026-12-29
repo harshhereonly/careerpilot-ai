@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isPublicPath, isSignedOutOnlyPath, safeNextPath } from "@/lib/auth/paths";
+import { APP_HOME, isPublicPath, isSignedOutOnlyPath, safeNextPath } from "@/lib/auth/paths";
 
 describe("safeNextPath", () => {
   it.each([
@@ -22,23 +22,32 @@ describe("safeNextPath", () => {
     "\\\\evil.example",
     "javascript:alert(1)",
     "/%2F%2Fevil.example",
-  ])("refuses %s and falls back to /", (input) => {
+  ])("refuses %s and falls back to the app home", (input) => {
     const result = safeNextPath(input);
-    expect(result.startsWith("/")).toBe(true);
     expect(result.startsWith("//")).toBe(false);
     expect(new URL(result, "https://app.example").origin).toBe("https://app.example");
+    if (input === null || input === undefined || input === "" || input === "contacts") {
+      expect(result).toBe(APP_HOME);
+    }
   });
 });
 
 describe("route classification", () => {
-  it("treats auth pages and the email callback as public", () => {
-    for (const path of ["/login", "/register", "/forgot-password", "/auth/callback"]) {
+  it("treats the landing page, auth pages and the email callback as public", () => {
+    for (const path of ["/", "/login", "/register", "/forgot-password", "/auth/callback"]) {
       expect(isPublicPath(path)).toBe(true);
     }
   });
 
   it("protects the app, including the reset-password step", () => {
-    for (const path of ["/", "/contacts", "/settings", "/reset-password", "/loginx", "/authx"]) {
+    for (const path of [
+      "/dashboard",
+      "/contacts",
+      "/settings",
+      "/reset-password",
+      "/loginx",
+      "/authx",
+    ]) {
       expect(isPublicPath(path)).toBe(false);
     }
   });

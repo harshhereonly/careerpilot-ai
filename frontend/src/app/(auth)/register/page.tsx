@@ -37,14 +37,14 @@ export default function RegisterPage() {
     const { data, error } = await getSupabaseBrowserClient().auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/` },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/dashboard` },
     });
     if (error) {
       setError("root", { message: error.message || "Could not create the account." });
       return;
     }
     if (data.session) {
-      router.replace("/");
+      router.replace("/dashboard");
       router.refresh();
       return;
     }

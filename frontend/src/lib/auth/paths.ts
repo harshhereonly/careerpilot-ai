@@ -1,3 +1,6 @@
+/** Where signed-in users land by default. */
+export const APP_HOME = "/dashboard";
+
 /** Pages anyone can open. Everything else needs a session (enforced in src/proxy.ts). */
 export const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/auth"];
 
@@ -9,7 +12,8 @@ function matches(pathname: string, prefixes: string[]): boolean {
 }
 
 export function isPublicPath(pathname: string): boolean {
-  return matches(pathname, PUBLIC_PATHS);
+  // "/" is the public landing page; it is matched exactly so it never opens the app.
+  return pathname === "/" || matches(pathname, PUBLIC_PATHS);
 }
 
 export function isSignedOutOnlyPath(pathname: string): boolean {
@@ -22,13 +26,13 @@ export function isSignedOutOnlyPath(pathname: string): boolean {
  */
 export function safeNextPath(value: string | null | undefined): string {
   if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) {
-    return "/";
+    return APP_HOME;
   }
   try {
     const url = new URL(value, "http://localhost");
-    if (url.origin !== "http://localhost") return "/";
+    if (url.origin !== "http://localhost") return APP_HOME;
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
-    return "/";
+    return APP_HOME;
   }
 }

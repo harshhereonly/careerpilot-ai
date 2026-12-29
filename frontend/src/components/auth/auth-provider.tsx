@@ -8,6 +8,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -33,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const queryClient = useQueryClient();
   const [state, setState] = useState<AuthState>({ status: "loading" });
+  const signingOut = useRef(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -51,11 +53,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (state.status !== "signed-out") return;
     queryClient.clear(); // never show one user's cached data to the next
-    const next = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`;
+    if (signingOut.current) {
+      // Signing out on purpose goes to the public home page, not back to sign-in.
+      signingOut.current = false;
+      router.replace("/");
+      return;
+    }
+    const next = pathname === "/dashboard" ? "" : `?next=${encodeURIComponent(pathname)}`;
     router.replace(`/login${next}`);
   }, [state.status, pathname, queryClient, router]);
 
   const signOut = useCallback(async () => {
+    signingOut.current = true;
     await getSupabaseBrowserClient().auth.signOut();
   }, []);
 

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { isPublicPath, isSignedOutOnlyPath } from "@/lib/auth/paths";
+import { APP_HOME, isPublicPath, isSignedOutOnlyPath } from "@/lib/auth/paths";
 import { missingPublicConfig, publicConfig } from "@/lib/config";
 
 /**
@@ -35,11 +35,11 @@ export async function proxy(request: NextRequest) {
 
   if (!signedIn && !isPublicPath(pathname)) {
     const login = new URL("/login", request.url);
-    if (pathname !== "/") login.searchParams.set("next", `${pathname}${search}`);
+    if (pathname !== APP_HOME) login.searchParams.set("next", `${pathname}${search}`);
     return redirectKeepingCookies(login, response);
   }
   if (signedIn && isSignedOutOnlyPath(pathname)) {
-    return redirectKeepingCookies(new URL("/", request.url), response);
+    return redirectKeepingCookies(new URL(APP_HOME, request.url), response);
   }
   return response;
 }
