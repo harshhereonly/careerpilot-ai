@@ -56,7 +56,8 @@ export function LoginForm() {
           {linkFailed ? (
             <Alert variant="destructive">
               <AlertDescription>
-                That link is invalid or has expired. Request a new one.
+                We couldn&apos;t sign you in from that link. If you were confirming your email, it
+                is confirmed: sign in below. If it was a password reset, request a new link.
               </AlertDescription>
             </Alert>
           ) : null}
