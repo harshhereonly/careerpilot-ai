@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_jwks_url: str = ""
     supabase_jwt_secret: SecretStr = SecretStr("")
+    # Server-only Supabase secret key (sb_secret_...), used for one thing: deleting a user's
+    # sign-in when they delete their account. Optional; never sent to the browser.
+    supabase_secret_key: SecretStr = SecretStr("")
     jwt_audience: str = "authenticated"
     jwt_leeway_seconds: int = Field(default=10, ge=0, le=60)
 

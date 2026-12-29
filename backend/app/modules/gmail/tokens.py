@@ -12,7 +12,7 @@ from sqlalchemy import select
 
 from app.core.crypto import decrypt_json, encrypt_json
 from app.core.db import system_session
-from app.core.errors import ConflictError
+from app.core.errors import AppError, ConflictError
 from app.models import IntegrationSecret, UserIntegration
 from app.modules.gmail.client import GmailGateway, TokenSet
 
@@ -111,7 +111,12 @@ def delete(user_id: UUID) -> dict[str, Any] | None:
         secret = db.scalars(
             select(IntegrationSecret).where(IntegrationSecret.integration_id == integration.id)
         ).one_or_none()
-        payload = decrypt_json(secret.encrypted_payload) if secret else None
+        payload = None
+        if secret is not None:
+            try:
+                payload = decrypt_json(secret.encrypted_payload)
+            except AppError:  # unreadable (key changed or unset): delete it without revoking
+                payload = None
         if secret is not None:
             db.delete(secret)
         integration.status = "disconnected"

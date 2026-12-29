@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import health
+from app.modules.account.router import router as account_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.applications.router import router as applications_router
 from app.modules.auth.router import router as auth_router
@@ -28,3 +29,4 @@ api_router.include_router(email_discovery_router)
 api_router.include_router(research_router)
 api_router.include_router(writing_router)
 api_router.include_router(gmail_router)
+api_router.include_router(account_router)

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { useAuth } from "@/components/auth/auth-provider";
 import { ModulePage } from "@/components/layout/module-page";
+import { DataCard } from "@/components/settings/data-card";
 import { ExtensionCard } from "@/components/settings/extension-card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -118,6 +119,7 @@ export function SettingsView() {
       <Suspense>
         <ExtensionCard />
       </Suspense>
+      <DataCard email={me.data?.email ?? null} />
     </ModulePage>
   );
 }

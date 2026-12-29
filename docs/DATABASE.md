@@ -66,8 +66,8 @@ also cascades from `users`.
 | `conversations` | One email thread | contact: cascade; campaign: clear reference | Gmail thread unique per user |
 | `email_drafts` | AI-prepared email awaiting review | contact: cascade; campaign, conversation, opportunity, resume: clear reference | The approval rule, below |
 | `draft_reviews` *(added)* | Audit of every review decision (submitted, approved, rejected, withdrawn, cancelled) | draft: cascade | Append-only. Stores the version and a SHA-256 of the exact subject and body decided on |
-| `email_messages` | Messages actually sent or received | conversation: cascade; draft: **no action** | Gmail message unique per user. Outbound needs an approved draft |
-| `follow_up_tasks` | Scheduled follow-ups | conversation, contact: cascade; draft: clear reference | Sequence number unique per conversation |
+| `email_messages` | Messages actually sent or received | conversation: cascade; draft: **no action** | Gmail message unique per user. Outbound needs an approved draft. `rfc_message_id` *(0010)* threads replies |
+| `follow_up_tasks` | Scheduled follow-ups | conversation, contact: cascade; draft: clear reference | Sequence number unique per conversation. `cancel_reason` *(0010)*: reply, rejection, unsubscribe, bounce, do_not_contact, limit |
 | `suppression_list` | Do-not-contact addresses and domains | | Exactly one of email or domain; each unique per user |
 | `cover_letters` *(added)* | Cover letters per opportunity | opportunity, resume: clear reference | `version` counts saved texts |
 | `cover_letter_versions` *(added)* | Every saved text of a letter and its PDF path | letter: cascade | Unique (letter, version). PDFs live in the private `documents` bucket under the owner's folder |

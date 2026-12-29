@@ -46,3 +46,9 @@ def ensure_user_exists(user: AuthenticatedUser) -> None:
 def clear_provisioning_cache() -> None:
     with _lock:
         _recently_provisioned.clear()
+
+
+def forget_user(user_id: UUID) -> None:
+    """After an account is deleted, provision again only if that person signs in again."""
+    with _lock:
+        _recently_provisioned.pop(user_id, None)
