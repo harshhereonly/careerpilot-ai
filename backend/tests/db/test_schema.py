@@ -34,11 +34,17 @@ REQUIRED_TABLES = {
     "user_integrations",
 }
 # Extra tables, each justified in docs/DATABASE.md.
-ADDED_TABLES = {"integration_secrets", "user_settings", "user_preferences", "resume_versions"}
+ADDED_TABLES = {
+    "integration_secrets",
+    "user_settings",
+    "user_preferences",
+    "resume_versions",
+    "application_status_changes",
+}
 # Stored once for everyone (master plan D-21): signed-in users read, only the backend writes.
 SHARED_TABLES = {"job_listings", "listing_sources", "discovery_runs"}
 ADDED_TABLES |= SHARED_TABLES
-SPECIAL_TABLES = {"users", "activity_logs", "integration_secrets"}
+SPECIAL_TABLES = {"users", "activity_logs", "integration_secrets", "application_status_changes"}
 OWNER_TABLES = (REQUIRED_TABLES | ADDED_TABLES) - SPECIAL_TABLES - SHARED_TABLES
 USER_TABLES = set(REQUIRED_TABLES | ADDED_TABLES) - {"users"} - SHARED_TABLES
 
@@ -157,6 +163,10 @@ def test_special_table_policies(engine: Engine) -> None:
     policies = _policies(engine)
     assert sorted(cmd for cmd, _, _ in policies["users"]) == ["SELECT", "UPDATE"]
     assert sorted(cmd for cmd, _, _ in policies["activity_logs"]) == ["INSERT", "SELECT"]
+    assert sorted(cmd for cmd, _, _ in policies["application_status_changes"]) == [
+        "INSERT",
+        "SELECT",
+    ]
     assert "integration_secrets" not in policies
 
 

@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.models import DiscoveryRun
-from app.modules.discovery.ingest import IngestCounts, expire, ingest
+from app.modules.discovery.ingest import IngestCache, IngestCounts, expire, ingest
 from app.modules.discovery.normalize import normalize
 from app.modules.discovery.providers.base import (
     PoliteClient,
@@ -40,6 +40,7 @@ def run_source(
     fetched = 0
     skipped = 0
     expiry = datetime.now(UTC) + timedelta(days=settings.opportunity_expiry_days)
+    cache = IngestCache.load(db, provider.name)
     try:
         for raw in provider.fetch(http, settings):
             fetched += 1
@@ -47,7 +48,7 @@ def run_source(
                 skipped += 1
                 continue
             item = normalize(raw, provider.attribution, expiry)
-            counts.add(ingest(db, raw.external_id, item, datetime.now(UTC)))
+            counts.add(ingest(db, raw.external_id, item, datetime.now(UTC), cache))
             if fetched % COMMIT_EVERY == 0:
                 db.commit()
         db.commit()

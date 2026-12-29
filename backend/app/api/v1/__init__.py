@@ -2,8 +2,10 @@ from fastapi import APIRouter
 
 from app.api.v1 import health
 from app.modules.analytics.router import router as analytics_router
+from app.modules.applications.router import router as applications_router
 from app.modules.auth.router import router as auth_router
 from app.modules.discovery.router import router as discovery_router
+from app.modules.opportunities.router import router as opportunities_router
 from app.modules.profile.router import router as profile_router
 from app.modules.resumes.router import router as resumes_router
 
@@ -14,3 +16,5 @@ api_router.include_router(analytics_router)
 api_router.include_router(profile_router)
 api_router.include_router(resumes_router)
 api_router.include_router(discovery_router)
+api_router.include_router(opportunities_router)
+api_router.include_router(applications_router)

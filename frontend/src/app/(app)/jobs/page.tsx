@@ -1,10 +1,7 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { OpportunityBrowser } from "@/components/opportunities/browser";
 
-const item = navItem("/jobs");
-
-export const metadata = { title: item.title };
+export const metadata = { title: "Jobs" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <OpportunityBrowser kind="job" />;
 }

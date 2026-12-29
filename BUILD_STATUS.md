@@ -17,8 +17,8 @@ Legend: ✅ done and tested · 🟡 partly done · ⬜ not started · ⛔ blocke
 | 4 | Automated opportunity discovery | ✅ built and tested with recorded API shapes; live fetch checked for Arbeitnow (300), Greenhouse (stripe, 720), Lever (leverdemo, 10) and Remotive (10). Migration 0006 adds shared `job_listings`, `listing_sources`, `discovery_runs`. Provider interface, retries/backoff, pagination, attribution, expiry, Celery beat, CLI, cron endpoint and a GitHub Actions schedule. Remotive is off by default (its terms forbid sign-up gating). Adzuna not tested without a key. No scheduled run happens until you add the cron secrets or a worker |
 | 5 | Normalization, deduplication, classification | ✅ HTML to text, type with reason, work mode, level, duration, deadline, literal skills; cross-source duplicates merged by fingerprint (tested) |
 | 6 | AI matching and ranking | ✅ rule-based, explainable, configurable weights (35/25/15/10/10/5), recommended resume, per-user rows, re-match endpoint. Not an AI model: every point has a checkable reason |
-| 7 | Internship and Job pages | ⬜ |
-| 8 | Saved opportunities and applications | ⬜ `applications` table exists |
+| 7 | Internship and Job pages | ✅ separate pages over the shared listings (886 real Arbeitnow listings stored): search, work mode, location, type, experience, posted date, match, status filters, four sorts, pagination, detail panel with score breakdown, recommended resume, attribution and source link, save / interested / dismiss. API tested; pages checked by build only, since sign-in is paused |
+| 8 | Saved opportunities and applications | ✅ migration 0007: the plan's 10 application statuses, separate outreach status, next step, append-only status history. Saved page with hand-added opportunities and notes; Applications page with status filters, detail panel, resume used and history. API tested |
 | 9 | Contacts and Chrome extension | ⬜ contact tables exist; no extension yet |
 | 10 | Email discovery and verification | ⬜ `email_verifications` exists |
 | 11 | Company research | ⬜ `company_research` exists |

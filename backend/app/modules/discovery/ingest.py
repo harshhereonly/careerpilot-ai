@@ -1,8 +1,9 @@
 """Store normalized listings once, merging duplicates across sources (Phase 5)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Literal
+from uuid import UUID, uuid4
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -32,14 +33,37 @@ class IngestCounts:
                 getattr(self, outcome if outcome != "duplicate" else "duplicates") + 1)  # fmt: skip
 
 
-def ingest(db: Session, external_id: str, item: Normalized, now: datetime) -> Outcome:
+@dataclass
+class IngestCache:
+    """Lookups loaded once per run, so each listing costs one write instead of several reads."""
+
+    sources: dict[str, ListingSource] = field(default_factory=dict)
+    fingerprints: dict[str, UUID] = field(default_factory=dict)
+
+    @classmethod
+    def load(cls, db: Session, source: str) -> "IngestCache":
+        cache = cls()
+        for row in db.scalars(select(ListingSource).where(ListingSource.source == source)):
+            cache.sources[row.external_id] = row
+        for fingerprint, listing_id in db.execute(select(JobListing.fingerprint, JobListing.id)):
+            cache.fingerprints[fingerprint] = listing_id
+        return cache
+
+
+def ingest(
+    db: Session, external_id: str, item: Normalized, now: datetime,
+    cache: IngestCache | None = None,
+) -> Outcome:  # fmt: skip
     values = item.values
     digest = content_hash(values)
-    seen = db.scalars(
-        select(ListingSource).where(
-            ListingSource.source == values["source"], ListingSource.external_id == external_id
-        )
-    ).one_or_none()
+    if cache is not None:
+        seen = cache.sources.get(external_id)
+    else:
+        seen = db.scalars(
+            select(ListingSource).where(
+                ListingSource.source == values["source"], ListingSource.external_id == external_id
+            )
+        ).one_or_none()
     if seen is not None:
         listing = db.get(JobListing, seen.listing_id)
         seen.last_seen_at = now
@@ -57,9 +81,13 @@ def ingest(db: Session, external_id: str, item: Normalized, now: datetime) -> Ou
             listing.fingerprint = _free_fingerprint(db, listing, item.fingerprint)
         return "updated"
 
-    listing = db.scalars(
-        select(JobListing).where(JobListing.fingerprint == item.fingerprint)
-    ).one_or_none()
+    if cache is not None:
+        known = cache.fingerprints.get(item.fingerprint)
+        listing = db.get(JobListing, known) if known else None
+    else:
+        listing = db.scalars(
+            select(JobListing).where(JobListing.fingerprint == item.fingerprint)
+        ).one_or_none()
     outcome: Outcome
     if listing is not None:
         # The same job from another source: keep one listing, remember both places.
@@ -73,19 +101,22 @@ def ingest(db: Session, external_id: str, item: Normalized, now: datetime) -> Ou
     else:
         listing = JobListing(fingerprint=item.fingerprint, first_seen_at=now, last_seen_at=now,
                              status="active", **values)  # fmt: skip
+        listing.id = uuid4()
         db.add(listing)
-        db.flush()
         outcome = "created"
-    db.add(
-        ListingSource(
-            listing_id=listing.id,
-            source=values["source"],
-            external_id=external_id,
-            url=values.get("source_url") or values.get("apply_url"),
-            content_hash=digest,
-            last_seen_at=now,
-        )
+        if cache is not None:
+            cache.fingerprints[item.fingerprint] = listing.id
+    record = ListingSource(
+        listing_id=listing.id,
+        source=values["source"],
+        external_id=external_id,
+        url=values.get("source_url") or values.get("apply_url"),
+        content_hash=digest,
+        last_seen_at=now,
     )
+    db.add(record)
+    if cache is not None:
+        cache.sources[external_id] = record
     return outcome
 
 

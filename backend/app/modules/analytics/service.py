@@ -34,7 +34,11 @@ def get_summary(db: Session, user_id: UUID) -> Summary:
                 EmailMessage.direction == "inbound",
                 EmailMessage.classification == "positive",
             ).label("positive_replies"),
-            _count(Application, user_id, Application.status == "interviewing").label("interviews"),
+            _count(
+                Application,
+                user_id,
+                Application.status.in_(("assessment", "interview_scheduled")),
+            ).label("interviews"),
             _count(Application, user_id, Application.status == "rejected").label("rejections"),
             _count(EmailDraft, user_id, EmailDraft.status == "pending_review").label(
                 "pending_drafts"

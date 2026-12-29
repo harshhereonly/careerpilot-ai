@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.models import (
     ActivityLog,
     Application,
+    ApplicationStatusChange,
     Attachment,
     CandidateFact,
     CandidateProfile,
@@ -57,7 +58,7 @@ OWNED_MODELS: tuple[type[Any], ...] = (
     UserIntegration,
 )
 # Plus the audit log, which is readable but append-only.
-RLS_VISIBLE_MODELS: tuple[type[Any], ...] = (*OWNED_MODELS, ActivityLog)
+RLS_VISIBLE_MODELS: tuple[type[Any], ...] = (*OWNED_MODELS, ActivityLog, ApplicationStatusChange)
 # Plus stored tokens, which no client-facing role can read at all.
 ALL_USER_MODELS: tuple[type[Any], ...] = (*RLS_VISIBLE_MODELS, IntegrationSecret)
 
@@ -168,7 +169,15 @@ def seed_everything(session: Session, user_id: UUID) -> None:
     opportunity = add(
         session, Opportunity(user_id=user_id, company_id=company_row.id, title="Intern")
     )
-    add(session, Application(user_id=user_id, opportunity_id=opportunity.id, resume_id=resume.id))
+    application = add(
+        session, Application(user_id=user_id, opportunity_id=opportunity.id, resume_id=resume.id)
+    )
+    add(
+        session,
+        ApplicationStatusChange(
+            user_id=user_id, application_id=application.id, to_status="interested"
+        ),
+    )
     campaign = add(
         session,
         OutreachCampaign(

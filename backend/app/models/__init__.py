@@ -21,6 +21,7 @@ from app.models.identity import (
 )
 from app.models.outreach import (
     Application,
+    ApplicationStatusChange,
     Conversation,
     EmailDraft,
     EmailMessage,
@@ -32,6 +33,7 @@ from app.models.outreach import (
 __all__ = [
     "ActivityLog",
     "Application",
+    "ApplicationStatusChange",
     "Attachment",
     "DiscoveryRun",
     "JobListing",

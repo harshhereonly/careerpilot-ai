@@ -29,7 +29,20 @@ OPPORTUNITY_STATUSES = (
     "rejected",
     "closed",
 )
-APPLICATION_STATUSES = ("draft", "applied", "interviewing", "offer", "rejected", "withdrawn")
+APPLICATION_STATUSES = (
+    "interested",
+    "researching",
+    "ready_to_apply",
+    "applied",
+    "recruiter_contacted",
+    "assessment",
+    "interview_scheduled",
+    "offer_received",
+    "rejected",
+    "withdrawn",
+)
+# Outreach to people about an application, tracked apart from the application's own status.
+OUTREACH_STATUSES = ("not_started", "drafting", "sent", "replied", "no_reply", "do_not_contact")
 CAMPAIGN_STATUSES = ("draft", "active", "paused", "completed")
 DRAFT_KINDS = ("initial", "follow_up", "reply")
 DRAFT_STATUSES = (
@@ -109,7 +122,9 @@ class Application(Base, OwnedMixin):
     __tablename__ = "applications"
     __table_args__ = (
         UniqueConstraint("user_id", "opportunity_id", name="uq_applications_user_opportunity"),
+        owner_key("applications"),
         in_check("status", APPLICATION_STATUSES, "status"),
+        in_check("outreach_status", OUTREACH_STATUSES, "outreach_status"),
         Index("ix_applications_user_status", "user_id", "status"),
         *owned_fk("applications", "opportunity_id", "opportunities"),
         *owned_fk("applications", "resume_id", "resumes", "SET NULL"),
@@ -117,10 +132,31 @@ class Application(Base, OwnedMixin):
 
     opportunity_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
     resume_id: Mapped[uuid.UUID | None] = mapped_column()
-    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="interested")
     applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     cover_letter: Mapped[str | None] = mapped_column(Text)
     notes: Mapped[str | None] = mapped_column(Text)
+    # Added in migration 0007 (master plan Phase 8).
+    outreach_status: Mapped[str] = mapped_column(Text, nullable=False, server_default="not_started")
+    next_step: Mapped[str | None] = mapped_column(Text)
+    next_step_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    status_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ApplicationStatusChange(Base, OwnedMixin):
+    """Every status change of an application, in order. Rows are never edited."""
+
+    __tablename__ = "application_status_changes"
+    __table_args__ = (
+        in_check("to_status", APPLICATION_STATUSES, "to_status"),
+        Index("ix_application_status_changes_app_created", "application_id", "created_at"),
+        *owned_fk("application_status_changes", "application_id", "applications"),
+    )
+
+    application_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    from_status: Mapped[str | None] = mapped_column(Text)
+    to_status: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)
 
 
 class OutreachCampaign(Base, OwnedMixin):

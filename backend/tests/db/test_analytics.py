@@ -53,7 +53,7 @@ def test_counts_match_the_records(engine: Engine, rls: RlsOpener, alice: DbUser)
         _inbound(session, alice, thread.id, "negative")
         _inbound(session, alice, thread.id, None)
         draft(session, alice.id, second.id, status="pending_review")
-        for status in ("interviewing", "interviewing", "rejected", "applied"):
+        for status in ("interview_scheduled", "assessment", "rejected", "applied"):
             opportunity = add(session, Opportunity(user_id=alice.id, title=status))
             add(
                 session, Application(user_id=alice.id, opportunity_id=opportunity.id, status=status)

@@ -1,10 +1,7 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { ApplicationsView } from "./applications-view";
 
-const item = navItem("/applications");
-
-export const metadata = { title: item.title };
+export const metadata = { title: "Applications" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <ApplicationsView />;
 }

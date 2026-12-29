@@ -1,10 +1,7 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { SavedView } from "./saved-view";
 
-const item = navItem("/saved");
-
-export const metadata = { title: item.title };
+export const metadata = { title: "Saved" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <SavedView />;
 }
