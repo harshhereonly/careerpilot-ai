@@ -11,6 +11,7 @@ from app.modules.opportunities.router import router as opportunities_router
 from app.modules.profile.router import router as profile_router
 from app.modules.research.router import router as research_router
 from app.modules.resumes.router import router as resumes_router
+from app.modules.writing.router import router as writing_router
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(health.router)
@@ -24,3 +25,4 @@ api_router.include_router(applications_router)
 api_router.include_router(contacts_router)
 api_router.include_router(email_discovery_router)
 api_router.include_router(research_router)
+api_router.include_router(writing_router)

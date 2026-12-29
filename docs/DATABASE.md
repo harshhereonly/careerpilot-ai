@@ -65,9 +65,12 @@ also cascades from `users`.
 | `outreach_campaigns` | Groups of outreach | resume, opportunity: clear reference | |
 | `conversations` | One email thread | contact: cascade; campaign: clear reference | Gmail thread unique per user |
 | `email_drafts` | AI-prepared email awaiting review | contact: cascade; campaign, conversation, opportunity, resume: clear reference | The approval rule, below |
+| `draft_reviews` *(added)* | Audit of every review decision (submitted, approved, rejected, withdrawn, cancelled) | draft: cascade | Append-only. Stores the version and a SHA-256 of the exact subject and body decided on |
 | `email_messages` | Messages actually sent or received | conversation: cascade; draft: **no action** | Gmail message unique per user. Outbound needs an approved draft |
 | `follow_up_tasks` | Scheduled follow-ups | conversation, contact: cascade; draft: clear reference | Sequence number unique per conversation |
 | `suppression_list` | Do-not-contact addresses and domains | | Exactly one of email or domain; each unique per user |
+| `cover_letters` *(added)* | Cover letters per opportunity | opportunity, resume: clear reference | `version` counts saved texts |
+| `cover_letter_versions` *(added)* | Every saved text of a letter and its PDF path | letter: cascade | Unique (letter, version). PDFs live in the private `documents` bucket under the owner's folder |
 | `attachments` | File metadata (the file lives in Storage) | draft: cascade; resume: clear reference | Storage path unique per user |
 | `activity_logs` | Append-only audit and usage trail | | Clients can insert and read their own rows, never change or delete them |
 | `user_integrations` | Which integrations are connected (no secrets) | | One per provider per user |

@@ -1,10 +1,7 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { CoverLettersView } from "./cover-letters-view";
 
-const item = navItem("/cover-letters");
-
-export const metadata = { title: item.title };
+export const metadata = { title: "Cover Letters" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <CoverLettersView />;
 }

@@ -16,6 +16,9 @@ from app.models import (
     Contact,
     ContactSource,
     Conversation,
+    CoverLetter,
+    CoverLetterVersion,
+    DraftReview,
     EmailDraft,
     EmailMessage,
     EmailVerification,
@@ -42,6 +45,8 @@ OWNED_MODELS: tuple[type[Any], ...] = (
     Resume,
     ResumeVersion,
     ResumeSkill,
+    CoverLetter,
+    CoverLetterVersion,
     Company,
     CompanyResearch,
     Contact,
@@ -64,6 +69,7 @@ RLS_VISIBLE_MODELS: tuple[type[Any], ...] = (
     ActivityLog,
     ApplicationStatusChange,
     UsageRecord,
+    DraftReview,
 )
 # Plus stored tokens, which no client-facing role can read at all.
 ALL_USER_MODELS: tuple[type[Any], ...] = (*RLS_VISIBLE_MODELS, IntegrationSecret)
@@ -202,6 +208,20 @@ def seed_everything(session: Session, user_id: UUID) -> None:
         resume_id=resume.id,
     )
     outbound_message(session, user_id, conversation_row.id, draft_row.id)
+    add(session, DraftReview(user_id=user_id, draft_id=draft_row.id, action="approved", version=1,
+                             content_sha256="0" * 64))  # fmt: skip
+    letter = add(
+        session,
+        CoverLetter(
+            user_id=user_id,
+            title="Letter",
+            body="Dear team",
+            opportunity_id=opportunity.id,
+            resume_id=resume.id,
+        ),
+    )
+    add(session, CoverLetterVersion(user_id=user_id, cover_letter_id=letter.id, version=1,
+                                    body="Dear team"))  # fmt: skip
     add(
         session,
         FollowUpTask(

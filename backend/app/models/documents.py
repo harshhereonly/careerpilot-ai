@@ -110,3 +110,51 @@ class Attachment(Base, OwnedMixin):
     mime_type: Mapped[str] = mapped_column(Text, nullable=False)
     size_bytes: Mapped[int | None] = mapped_column(BigInteger)
     storage_path: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+COVER_LETTER_STATUSES = ("draft", "final")
+
+
+class CoverLetter(Base, OwnedMixin):
+    """A cover letter for one opportunity. Each saved text is kept as a CoverLetterVersion."""
+
+    __tablename__ = "cover_letters"
+    __table_args__ = (
+        owner_key("cover_letters"),
+        in_check("status", COVER_LETTER_STATUSES, "status"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index("ix_cover_letters_user_updated", "user_id", "updated_at"),
+        *owned_fk("cover_letters", "opportunity_id", "opportunities", "SET NULL"),
+        *owned_fk("cover_letters", "resume_id", "resumes", "SET NULL"),
+    )
+
+    opportunity_id: Mapped[uuid.UUID | None] = mapped_column()
+    resume_id: Mapped[uuid.UUID | None] = mapped_column()
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    company_name: Mapped[str | None] = mapped_column(Text)
+    role_title: Mapped[str | None] = mapped_column(Text)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False, server_default="draft")
+    version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    ai_provider: Mapped[str | None] = mapped_column(Text)
+    ai_model: Mapped[str | None] = mapped_column(Text)
+    generation_meta: Mapped[dict[str, Any]] = mapped_column(
+        server_default=jsonb_default(), default=dict
+    )
+
+
+class CoverLetterVersion(Base, OwnedMixin):
+    __tablename__ = "cover_letter_versions"
+    __table_args__ = (
+        UniqueConstraint(
+            "cover_letter_id", "version", name="uq_cover_letter_versions_letter_version"
+        ),
+        CheckConstraint("version >= 1", name="version_positive"),
+        *owned_fk("cover_letter_versions", "cover_letter_id", "cover_letters"),
+    )
+
+    cover_letter_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)  # "generated", "edited", "restored v2"
+    storage_path: Mapped[str | None] = mapped_column(Text)  # the PDF, once exported

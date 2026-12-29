@@ -66,6 +66,7 @@ REPLY_CLASSES = (
     "other",
 )
 FOLLOW_UP_STATUSES = ("pending", "drafted", "done", "cancelled")
+REVIEW_ACTIONS = ("submitted", "approved", "rejected", "withdrawn", "cancelled")
 
 
 class Opportunity(Base, OwnedMixin):
@@ -333,3 +334,23 @@ class FollowUpTask(Base, OwnedMixin):
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     sequence_number: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending")
+
+
+class DraftReview(Base, OwnedMixin):
+    """Append-only audit of every review decision on a draft.
+
+    ``content_sha256`` is a hash of the exact subject and body the decision was made on, so an
+    approval can always be matched to the text that was sent.
+    """
+
+    __tablename__ = "draft_reviews"
+    __table_args__ = (
+        in_check("action", REVIEW_ACTIONS, "action"),
+        *owned_fk("draft_reviews", "draft_id", "email_drafts"),
+    )
+
+    draft_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    action: Mapped[str] = mapped_column(Text, nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    content_sha256: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str | None] = mapped_column(Text)

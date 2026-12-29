@@ -1,10 +1,7 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { ReviewView } from "./review-view";
 
-const item = navItem("/review");
-
-export const metadata = { title: item.title };
+export const metadata = { title: "Review Queue" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <ReviewView />;
 }

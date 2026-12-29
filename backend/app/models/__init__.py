@@ -9,7 +9,14 @@ from app.models.contacts import (
     UsageRecord,
 )
 from app.models.discovery import DiscoveryRun, JobListing, ListingSource
-from app.models.documents import Attachment, Resume, ResumeSkill, ResumeVersion
+from app.models.documents import (
+    Attachment,
+    CoverLetter,
+    CoverLetterVersion,
+    Resume,
+    ResumeSkill,
+    ResumeVersion,
+)
 from app.models.identity import (
     ActivityLog,
     CandidateFact,
@@ -24,6 +31,7 @@ from app.models.outreach import (
     Application,
     ApplicationStatusChange,
     Conversation,
+    DraftReview,
     EmailDraft,
     EmailMessage,
     FollowUpTask,
@@ -47,6 +55,9 @@ __all__ = [
     "Contact",
     "ContactSource",
     "Conversation",
+    "CoverLetter",
+    "CoverLetterVersion",
+    "DraftReview",
     "EmailDraft",
     "EmailMessage",
     "EmailVerification",
