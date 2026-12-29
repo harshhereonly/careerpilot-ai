@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
 import { useMe } from "@/lib/api/queries";
+import { publicConfig } from "@/lib/config";
 import { NAV_ITEMS } from "@/lib/navigation";
 
 const item = NAV_ITEMS.find((entry) => entry.href === "/settings")!;
@@ -45,7 +46,11 @@ export function SettingsView() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {me.isError ? (
+          {!publicConfig.authEnabled ? (
+            <p className="text-sm text-muted-foreground">
+              Sign-in is paused while CareerPilot is in preview, so there is no account to show.
+            </p>
+          ) : me.isError ? (
             <Alert variant="destructive">
               <AlertDescription>
                 {me.error instanceof ApiError ? me.error.message : "Could not load your account."}
@@ -93,19 +98,21 @@ export function SettingsView() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Session</CardTitle>
-          <CardDescription>
-            Outreach limits and data export arrive with their modules.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button variant="outline" onClick={() => void signOut()}>
-            Sign out
-          </Button>
-        </CardContent>
-      </Card>
+      {publicConfig.authEnabled ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Session</CardTitle>
+            <CardDescription>
+              Outreach limits and data export arrive with their modules.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button variant="outline" onClick={() => void signOut()}>
+              Sign out
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
     </ModulePage>
   );
 }

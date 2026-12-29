@@ -13,12 +13,16 @@ import {
   type ReactNode,
 } from "react";
 
+import { publicConfig } from "@/lib/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type AuthUser = { id: string; email: string };
 
 type AuthState =
-  { status: "loading" } | { status: "signed-in"; user: AuthUser } | { status: "signed-out" };
+  | { status: "loading" }
+  | { status: "signed-in"; user: AuthUser }
+  | { status: "signed-out" }
+  | { status: "preview" };
 
 type AuthContextValue = { state: AuthState; signOut: () => Promise<void> };
 
@@ -33,10 +37,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const [state, setState] = useState<AuthState>({ status: "loading" });
+  const [state, setState] = useState<AuthState>(
+    publicConfig.authEnabled ? { status: "loading" } : { status: "preview" },
+  );
   const signingOut = useRef(false);
 
   useEffect(() => {
+    if (!publicConfig.authEnabled) return; // preview mode: no session to track
     const supabase = getSupabaseBrowserClient();
     const {
       data: { subscription },
@@ -64,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [state.status, pathname, queryClient, router]);
 
   const signOut = useCallback(async () => {
+    if (!publicConfig.authEnabled) return;
     signingOut.current = true;
     await getSupabaseBrowserClient().auth.signOut();
   }, []);

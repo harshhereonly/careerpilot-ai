@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { apiFetch } from "@/lib/api/client";
+import { publicConfig } from "@/lib/config";
 
 export const meSchema = z.object({
   id: z.string(),
@@ -31,12 +32,17 @@ export const queryKeys = {
 };
 
 export function useMe() {
-  return useQuery({ queryKey: queryKeys.me, queryFn: () => apiFetch("/api/v1/me", meSchema) });
+  return useQuery({
+    queryKey: queryKeys.me,
+    queryFn: () => apiFetch("/api/v1/me", meSchema),
+    enabled: publicConfig.authEnabled, // preview mode has no account to load
+  });
 }
 
 export function useSummary() {
   return useQuery({
     queryKey: queryKeys.summary,
     queryFn: () => apiFetch("/api/v1/analytics/summary", summarySchema),
+    enabled: publicConfig.authEnabled,
   });
 }

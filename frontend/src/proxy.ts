@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { APP_HOME, isPublicPath, isSignedOutOnlyPath } from "@/lib/auth/paths";
+import { APP_HOME, AUTH_PAGES, isPublicPath, isSignedOutOnlyPath } from "@/lib/auth/paths";
 import { missingPublicConfig, publicConfig } from "@/lib/config";
 
 /**
@@ -10,6 +10,14 @@ import { missingPublicConfig, publicConfig } from "@/lib/config";
  * the token on every request itself and never relies on this check.
  */
 export async function proxy(request: NextRequest) {
+  // Preview mode: sign-in is paused, so the sign-in pages lead into the app instead.
+  if (!publicConfig.authEnabled) {
+    const { pathname } = request.nextUrl;
+    const isAuthPage = AUTH_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+    return isAuthPage
+      ? NextResponse.redirect(new URL(APP_HOME, request.url))
+      : NextResponse.next({ request });
+  }
   // Without configuration the pages render a setup message instead of redirect loops.
   if (missingPublicConfig().length > 0) return NextResponse.next({ request });
 

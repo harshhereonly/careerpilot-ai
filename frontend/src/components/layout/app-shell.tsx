@@ -29,10 +29,20 @@ function Header() {
   );
 }
 
+function PreviewBanner() {
+  const { state } = useAuth();
+  if (state.status !== "preview") return null;
+  return (
+    <div className="border-b bg-muted/60 px-4 py-2 text-center text-xs text-muted-foreground">
+      Preview mode: sign-in is paused, so pages show no personal data and nothing is saved.
+    </div>
+  );
+}
+
 function Content({ children }: { children: ReactNode }) {
   const { state } = useAuth();
   // Render nothing user-specific until the session is known; signed-out users are redirected.
-  if (state.status !== "signed-in") {
+  if (state.status !== "signed-in" && state.status !== "preview") {
     return (
       <div className="grid gap-4 p-6" aria-busy="true">
         <Skeleton className="h-8 w-48" />
@@ -58,6 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppSidebar />
         <SidebarInset>
           <Header />
+          <PreviewBanner />
           <main id="main">
             <Content>{children}</Content>
           </main>

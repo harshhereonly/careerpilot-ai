@@ -15,6 +15,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function initialsFor(email: string): string {
@@ -26,6 +27,7 @@ export function initialsFor(email: string): string {
 
 export function UserMenu() {
   const { state, signOut } = useAuth();
+  if (state.status === "preview") return <Badge variant="secondary">Preview</Badge>;
   if (state.status !== "signed-in") return <Skeleton className="size-8 rounded-full" />;
 
   return (

@@ -11,7 +11,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { buttonVariants } from "@/components/ui/button";
+import { publicConfig } from "@/lib/config";
 import { cn } from "@/lib/utils";
+
+// While sign-in is paused (preview mode) every call to action opens the app directly.
+const AUTH = publicConfig.authEnabled;
 
 export const metadata: Metadata = {
   title: { absolute: "CareerPilot AI · Internship outreach you stay in control of" },
@@ -55,10 +59,12 @@ export default function LandingPage() {
             <span className="hidden sm:inline">CareerPilot AI</span>
           </Link>
           <nav className="flex items-center gap-2">
-            <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
-              Sign in
-            </Link>
-            <Link href="/register" className={buttonVariants()}>
+            {AUTH ? (
+              <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+                Sign in
+              </Link>
+            ) : null}
+            <Link href={AUTH ? "/register" : "/dashboard"} className={buttonVariants()}>
               Get started
             </Link>
           </nav>
@@ -76,15 +82,20 @@ export default function LandingPage() {
               reply, while you decide what actually gets sent.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "px-6")}>
-                Create a free account
-              </Link>
               <Link
-                href="/login"
-                className={cn(buttonVariants({ variant: "outline", size: "lg" }), "px-6")}
+                href={AUTH ? "/register" : "/dashboard"}
+                className={cn(buttonVariants({ size: "lg" }), "px-6")}
               >
-                I already have an account
+                {AUTH ? "Create a free account" : "Open the app"}
               </Link>
+              {AUTH ? (
+                <Link
+                  href="/login"
+                  className={cn(buttonVariants({ variant: "outline", size: "lg" }), "px-6")}
+                >
+                  I already have an account
+                </Link>
+              ) : null}
             </div>
           </div>
         </section>
@@ -124,14 +135,20 @@ export default function LandingPage() {
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <span>CareerPilot AI · You stay in control of every email.</span>
-          <div className="flex gap-4">
-            <Link href="/login" className="hover:text-foreground">
-              Sign in
+          {AUTH ? (
+            <div className="flex gap-4">
+              <Link href="/login" className="hover:text-foreground">
+                Sign in
+              </Link>
+              <Link href="/register" className="hover:text-foreground">
+                Create account
+              </Link>
+            </div>
+          ) : (
+            <Link href="/dashboard" className="hover:text-foreground">
+              Open the app
             </Link>
-            <Link href="/register" className="hover:text-foreground">
-              Create account
-            </Link>
-          </div>
+          )}
         </div>
       </footer>
     </div>

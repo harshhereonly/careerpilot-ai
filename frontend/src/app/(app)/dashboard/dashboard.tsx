@@ -16,6 +16,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ApiError } from "@/lib/api/client";
+import { publicConfig } from "@/lib/config";
 import { useSummary, type Summary } from "@/lib/api/queries";
 
 const METRICS: { key: keyof Summary; label: string; icon: LucideIcon }[] = [
@@ -73,7 +74,9 @@ export function Dashboard() {
                 {label}
               </CardDescription>
               <CardTitle className="text-2xl tabular-nums">
-                {summary.isPending ? (
+                {!publicConfig.authEnabled ? (
+                  "–"
+                ) : summary.isPending ? (
                   <Skeleton className="h-7 w-12" />
                 ) : summary.isError ? (
                   "–"

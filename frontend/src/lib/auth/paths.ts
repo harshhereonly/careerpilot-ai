@@ -1,6 +1,9 @@
 /** Where signed-in users land by default. */
 export const APP_HOME = "/dashboard";
 
+/** Sign-in pages, which preview mode redirects into the app. */
+export const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/reset-password"];
+
 /** Pages anyone can open. Everything else needs a session (enforced in src/proxy.ts). */
 export const PUBLIC_PATHS = ["/login", "/register", "/forgot-password", "/auth"];
 
