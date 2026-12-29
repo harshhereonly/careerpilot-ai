@@ -36,6 +36,16 @@ class Settings(BaseSettings):
     jwt_audience: str = "authenticated"
     jwt_leeway_seconds: int = Field(default=10, ge=0, le=60)
 
+    # Public (browser-safe) key. The backend forwards the caller's own token with it to Supabase
+    # Storage, so storage RLS applies to every file operation; no service-role key is needed.
+    supabase_publishable_key: str = ""
+    storage_resumes_bucket: str = "resumes"
+    storage_documents_bucket: str = "documents"
+    max_upload_bytes: int = Field(default=5 * 1024 * 1024, ge=1024, le=50 * 1024 * 1024)
+
+    # Requests per minute per client address, across the whole API. 0 turns the limit off.
+    rate_limit_per_minute: int = Field(default=120, ge=0, le=10_000)
+
     # Comma separated in the environment. Empty means "no cross-origin access".
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
 

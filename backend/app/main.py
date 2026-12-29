@@ -11,6 +11,7 @@ from app.core.db_errors import register_db_exception_handlers
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_logging
 from app.core.middleware import RequestContextMiddleware
+from app.core.rate_limit import RateLimitMiddleware, SlidingWindowLimiter
 
 
 @asynccontextmanager
@@ -38,6 +39,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # The last middleware added is the outermost one. CORS must wrap RequestContext so that the
     # 500 responses it builds still carry CORS headers and the browser shows the real error.
+    application.add_middleware(
+        RateLimitMiddleware,
+        per_minute=settings.rate_limit_per_minute,
+        limiter=SlidingWindowLimiter(),
+    )
     application.add_middleware(RequestContextMiddleware)
     application.add_middleware(
         CORSMiddleware,

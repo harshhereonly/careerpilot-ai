@@ -11,7 +11,7 @@ Legend: ✅ done and tested · 🟡 partly done · ⬜ not started · ⛔ blocke
 | Phase | Scope | Status |
 | --- | --- | --- |
 | 0 | Audit and stabilization | ✅ audit written, **waiting for approval** |
-| 1 | Backend, database and auth foundation | 🟡 mostly done (see "Earlier work" below). Left: switch sign-in back on (preview mode), private Storage buckets, rate limiting |
+| 1 | Backend, database and auth foundation | ✅ done. Private Storage buckets `resumes` and `documents` with owner-only policies (migration 0003, applied to Supabase; checked as a simulated user: own folder allowed, other folders denied). Rate limiting: per address for the whole API (default 120/min) and per user for expensive endpoints. Sign-in itself works; the live site is in preview mode until you switch it back on |
 | 2 | User profile and career preferences | ⬜ `candidate_profiles` table exists, no API or UI |
 | 3 | Resume management and AI analysis | ⬜ `resumes`, `resume_skills`, `candidate_facts` tables exist |
 | 4 | Automated opportunity discovery | ⬜ needs Celery, Redis, an always-on worker and a terms-of-use review per source |

@@ -76,3 +76,16 @@ def get_db(user: CurrentUser) -> Iterator[Session]:
 
 
 DbSession = Annotated[Session, Depends(get_db)]
+
+
+def get_access_token(
+    _user: CurrentUser,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+) -> str:
+    """The caller's raw token, already verified by CurrentUser. Only for forwarding to Supabase
+    services (Storage) on the caller's behalf; never log or store it."""
+    assert credentials is not None  # CurrentUser has already rejected a missing token
+    return credentials.credentials
+
+
+AccessToken = Annotated[str, Depends(get_access_token)]
