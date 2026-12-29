@@ -1,25 +1,55 @@
 # Build status
 
-Last updated: 2026-11-02, during Phase 1.
+Last updated: 2026-12-29. The project now follows the **17-phase master plan**. Phase 0 of that plan
+(the audit) is done and waiting for your review: see [docs/AUDIT.md](docs/AUDIT.md) and
+[DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
-Legend: ✅ verified (tested, evidence below) · 🟡 built, **not yet verified** on the real target ·
-⬜ not started · ⛔ blocked
+Legend: ✅ done and tested · 🟡 partly done · ⬜ not started · ⛔ blocked
 
-## Phase overview
+## Master plan
 
 | Phase | Scope | Status |
 | --- | --- | --- |
-| 0 | Audit, project structure, tooling, apps start | ✅ done |
-| 1 | Database, authentication, backend foundation | 🟡 built and verified on the real Supabase project; **only a token really issued by Supabase Auth is still unchecked** |
-| 2 | Frontend foundation and dashboard | 🟢 built and **live**: frontend https://careerpilot-ai-six-hazel.vercel.app (Vercel), API https://careerpilot-api-z9q7.onrender.com (Render free, sleeps when idle, so the first request takes 30–60 s). Tested on the live site on 2026-12-29: register, email confirmation, sign-in, the dashboard summary with a real Supabase token, and signed-out redirect. Lint, types, 24 frontend unit tests, build and backend tests pass. Not yet tested: the mobile layout, and the token_hash email-link path. **Approved 2026-12-29.** Since then: public landing page at `/`, dashboard at `/dashboard`, and **preview mode** (sign-in paused, at your request): with `NEXT_PUBLIC_AUTH_ENABLED` unset, app pages open without an account, load no data and the sign-in pages redirect into the app. Set it to `true` in Vercel and redeploy to switch sign-in back on |
-| 3+ | Product modules, Gmail, AI, extension | ⬜ not scheduled |
+| 0 | Audit and stabilization | ✅ audit written, **waiting for approval** |
+| 1 | Backend, database and auth foundation | 🟡 mostly done (see "Earlier work" below). Left: switch sign-in back on (preview mode), private Storage buckets, rate limiting |
+| 2 | User profile and career preferences | ⬜ `candidate_profiles` table exists, no API or UI |
+| 3 | Resume management and AI analysis | ⬜ `resumes`, `resume_skills`, `candidate_facts` tables exist |
+| 4 | Automated opportunity discovery | ⬜ needs Celery, Redis, an always-on worker and a terms-of-use review per source |
+| 5 | Normalization, deduplication, classification | ⬜ |
+| 6 | AI matching and ranking | ⬜ |
+| 7 | Internship and Job pages | ⬜ |
+| 8 | Saved opportunities and applications | ⬜ `applications` table exists |
+| 9 | Contacts and Chrome extension | ⬜ contact tables exist; no extension yet |
+| 10 | Email discovery and verification | ⬜ `email_verifications` exists |
+| 11 | Company research | ⬜ `company_research` exists |
+| 12 | AI email generation | ⬜ `email_drafts` exists, with the approval rule enforced by the database |
+| 13 | Cover letters and documents | ⬜ |
+| 14 | Review queue and approval | ⬜ |
+| 15 | Gmail, replies, follow-ups | ⬜ token storage, `conversations`, `email_messages`, `follow_up_tasks` exist |
+| 16 | Analytics and reporting | 🟡 eight dashboard counts from real records |
+| 17 | Testing, security, deployment, SaaS readiness | 🟡 deployed on Render, Vercel and Supabase |
 
 ## What you need to do next
 
-1. **Approve Phase 2**, or ask for changes to the decisions listed below.
-2. **Check the password:** one typed into `.env.example` earlier appeared in the development session. It was
+1. **Review the audit** in [docs/AUDIT.md](docs/AUDIT.md) and approve it, or ask for changes.
+2. **Decide hosting before Phase 4:** scheduled discovery needs an always-on worker and Redis, which the
+   free Render plan cannot run.
+3. **Optional now, needed later:** custom SMTP in Supabase (better email delivery, editable templates).
+4. **Check the password:** one typed into `.env.example` earlier appeared in the development session. It was
    removed from the file and never committed, but if your database password is still that one, or it is used
    anywhere else, reset it and update `.env`.
+
+## Earlier work (first plan)
+
+Before the master plan, the work ran as a shorter plan: Phase 0 (setup), Phase 1 (database, auth,
+backend) and Phase 2 (frontend foundation). Its results are below and are the basis for master-plan
+Phase 1.
+
+| Old phase | Result |
+| --- | --- |
+| 0 Setup | ✅ structure, tooling, both apps start |
+| 1 Database and auth | ✅ verified on Supabase, including a real Supabase-issued token on the live site |
+| 2 Frontend foundation | ✅ approved 2026-12-29. Live at https://careerpilot-ai-six-hazel.vercel.app, API at https://careerpilot-api-z9q7.onrender.com. Then: public landing page, dashboard at `/dashboard`, and **preview mode** (sign-in paused at your request; set `NEXT_PUBLIC_AUTH_ENABLED=true` in Vercel and redeploy to switch it back on) |
 
 ## Phase 1 results
 
@@ -32,7 +62,7 @@ Requirements from the brief, against evidence.
 | Connect PostgreSQL | ✅ | Supabase PostgreSQL 17 through the session pooler; also PGlite (PostgreSQL 18.6) |
 | Configure Alembic | ✅ | Upgrade, downgrade and upgrade again all work on real Postgres; `alembic check` reports no drift |
 | Create database models | ✅ | 23 tables, documented in `docs/DATABASE.md` |
-| Supabase auth verification | 🟡 | ✅ With locally signed ES256, RS256 and HS256 tokens. ✅ Your project's public keys fetched: one ES256 key. ⬜ A token actually issued by Supabase has not been checked |
+| Supabase auth verification | ✅ | ✅ With locally signed ES256, RS256 and HS256 tokens. ✅ Your project's public keys fetched: one ES256 key. ✅ A real Supabase-issued token accepted by the live API on 2026-12-29 (`/analytics/summary` returned 200 for your user) |
 | Authorization dependencies | ✅ | `CurrentUser`, `DbSession`; a guard test calls every endpoint without a token |
 | User ownership checks | ✅ | `owned_select`, `get_owned_or_404`; hold even on a connection that bypasses RLS |
 | RLS policies | ✅ | Applied and tested on Supabase with its real roles, default privileges and `auth.uid()` |
@@ -112,7 +142,6 @@ any of them changed.
 
 | Item | Why it matters |
 | --- | --- |
-| A token really issued by Supabase Auth | Needs a signed-in user: `verify_supabase --token` now, or naturally in Phase 2. Tests use locally signed tokens of the same shape |
 | Concurrency and locking | The test suite runs one session at a time; not exercised anywhere yet |
 
 ## Security items from the brief, not started

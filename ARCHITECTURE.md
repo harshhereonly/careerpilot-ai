@@ -183,6 +183,29 @@ it means **concurrency and locking are not tested here**), and it runs PostgreSQ
 Supabase database runs 17. Schema changes should also be run against Supabase with `TEST_DATABASE_URL`, as was
 done for Phase 1. That run took about nine minutes, against about 25 seconds on PGlite.
 
+### D-21 Master plan: global opportunities, user-owned matches (proposed, 2026-12-29)
+
+The 17-phase master plan stores each discovered listing **once** and matches it to many users.
+Discovered `opportunities`, their sources, skills and `discovery_runs` become global tables that
+signed-in users can read and only the backend's system role can write. Everything a user does with
+a listing (matches, saves, dismissals, applications, notes) stays user-owned under RLS and points
+at the global row. Manually added opportunities stay private. Today's `opportunities` table is
+user-owned and empty, so the change loses no data; it waits for approval at Phase 4. Details:
+`DATABASE_SCHEMA.md`.
+
+### D-22 Background work needs always-on hosting (proposed, 2026-12-29)
+
+Scheduled discovery, Gmail sync and follow-up reminders run in Celery workers with Redis. Render's
+free plan sleeps and has no workers, so from Phase 4 the plan needs a paid web service, a worker and
+managed Redis (Render Key Value or Upstash). Until then nothing depends on background jobs.
+
+### D-23 Preview mode (2026-12-29)
+
+At the user's request, sign-in can be paused with `NEXT_PUBLIC_AUTH_ENABLED` (unset means paused).
+The frontend then opens app pages without an account and calls no API. The API itself never
+changes: every request still needs a verified token, so preview mode cannot expose data. Sign-in
+must be back on before Phase 2 stores user data.
+
 ## 6. Risks to revisit
 
 - **Local Docker** does not start on the dev machine (BUILD_STATUS). It is no longer a blocker.

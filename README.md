@@ -3,10 +3,11 @@
 AI-assisted internship outreach and career management. The AI prepares research, matches and
 drafts; **you review and approve every email; only then does the system send it.**
 
-> Current state: **Phase 0 is complete and Phase 1 (database, authentication, backend foundation) is
-> built and verified on a real Supabase project, except for a token really issued by Supabase Auth.**
-> There are no product features yet. See [`BUILD_STATUS.md`](BUILD_STATUS.md) for exactly what is built and verified, and
-> [`ARCHITECTURE.md`](ARCHITECTURE.md) for the design decisions.
+> Current state: the project follows a **17-phase master plan**. The foundation (database,
+> authentication, API, frontend shell) is built, tested and live; product features start at Phase 2.
+> The Phase 0 audit is in [`docs/AUDIT.md`](docs/AUDIT.md). See [`BUILD_STATUS.md`](BUILD_STATUS.md)
+> for exactly what is built and verified, [`ARCHITECTURE.md`](ARCHITECTURE.md) for the design
+> decisions and [`DATABASE_SCHEMA.md`](DATABASE_SCHEMA.md) for the data model.
 
 ## Repository layout
 
