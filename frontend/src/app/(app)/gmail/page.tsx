@@ -1,10 +1,13 @@
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { Suspense } from "react";
 
-const item = navItem("/gmail");
+import { GmailView } from "./gmail-view";
 
-export const metadata = { title: item.title };
+export const metadata = { title: "Gmail" };
 
 export default function Page() {
-  return <ModulePage item={item} />;
+  return (
+    <Suspense>
+      <GmailView />
+    </Suspense>
+  );
 }

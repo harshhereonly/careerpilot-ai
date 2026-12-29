@@ -63,3 +63,21 @@ Without them the pages still work and explain that the provider is not configure
 unpacked in `chrome://extensions`. Put its ID in `NEXT_PUBLIC_EXTENSION_ID` on Vercel so Settings →
 Browser extension → Connect can hand over the session. To refresh sessions on its own the extension
 also needs `WXT_SUPABASE_PUBLISHABLE_KEY` at build time (public key; copy `.env.example` to `.env`).
+
+## Gmail (Phase 15)
+
+1. In Google Cloud Console create a project, enable the **Gmail API**, and configure the OAuth
+   consent screen (External, add yourself as a test user while the app is unverified). Add the
+   scopes `openid`, `email`, `.../auth/gmail.send` and `.../auth/gmail.readonly`.
+2. Create an OAuth client of type **Web application** with the authorized redirect URI
+   `https://careerpilot-api-z9q7.onrender.com/api/v1/gmail/callback`.
+3. On Render set `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`,
+   `GOOGLE_OAUTH_REDIRECT_URI` (the URI above), `FRONTEND_URL` (the Vercel URL) and
+   `SECRETS_ENCRYPTION_KEY` (generate it locally:
+   `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`).
+   Losing or changing that key makes stored Gmail tokens unreadable; users would reconnect.
+4. Reply sync runs hourly from `.github/workflows/gmail-sync.yml` (same two repository secrets as
+   discovery) or every 30 minutes from the Celery beat schedule when a worker runs.
+
+Gmail's `gmail.readonly` scope is a *restricted* scope: an app used by people outside your own
+test users needs Google's verification and a security assessment before launch.

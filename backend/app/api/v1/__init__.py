@@ -7,6 +7,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.contacts.router import router as contacts_router
 from app.modules.discovery.router import router as discovery_router
 from app.modules.email_discovery.router import router as email_discovery_router
+from app.modules.gmail.router import router as gmail_router
 from app.modules.opportunities.router import router as opportunities_router
 from app.modules.profile.router import router as profile_router
 from app.modules.research.router import router as research_router
@@ -26,3 +27,4 @@ api_router.include_router(contacts_router)
 api_router.include_router(email_discovery_router)
 api_router.include_router(research_router)
 api_router.include_router(writing_router)
+api_router.include_router(gmail_router)

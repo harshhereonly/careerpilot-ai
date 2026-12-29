@@ -2,6 +2,7 @@
 
 import { CheckIcon, InboxIcon, XIcon } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import {
@@ -11,6 +12,7 @@ import {
   PageHeader,
   PreviewNotice,
 } from "@/components/common/states";
+import { ConfirmButton } from "@/components/common/confirm";
 import { EmailStatusBadge } from "@/components/contacts/email-status";
 import { TextField } from "@/components/forms/fields";
 import { History } from "@/components/writing/draft-editor";
@@ -27,11 +29,13 @@ import {
   useReviewQueue,
   type DraftDetail,
 } from "@/lib/api/writing";
+import { useGmailMutations, useGmailStatus } from "@/lib/api/gmail";
 import { publicConfig } from "@/lib/config";
 
 export function ReviewView() {
   const queue = useReviewQueue();
-  const [open, setOpen] = useState<string | null>(null);
+  const params = useSearchParams();
+  const [open, setOpen] = useState<string | null>(params.get("draft"));
   const items = queue.data ?? [];
   return (
     <div className="grid gap-5">
@@ -180,28 +184,11 @@ function Decision({ draft, onDone }: { draft: DraftDetail; onDone: () => void })
             </>
           ) : null}
           {draft.status === "approved" ? (
-            <div className="grid gap-2 text-sm">
-              <p>
-                Approved {draft.approved_at ? new Date(draft.approved_at).toLocaleString() : ""}. It
-                will be sent from your Gmail once{" "}
-                <Link href="/gmail" className="underline">
-                  Gmail is connected
-                </Link>
-                .
-              </p>
-              <Button
-                variant="outline"
-                className="w-fit"
-                disabled={m.withdraw.isPending}
-                onClick={() => m.withdraw.mutate({ id: draft.id })}
-              >
-                Withdraw approval
-              </Button>
-            </div>
+            <SendBox draft={draft} onWithdraw={() => m.withdraw.mutate({ id: draft.id })} />
           ) : null}
           {draft.status === "failed" ? (
             <p className="text-sm text-destructive">
-              Sending failed. Edit or approve again to retry.
+              Sending failed. Submit it for review again to retry.
             </p>
           ) : null}
           {error ? (
@@ -220,5 +207,56 @@ function Decision({ draft, onDone }: { draft: DraftDetail; onDone: () => void })
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+function SendBox({ draft, onWithdraw }: { draft: DraftDetail; onWithdraw: () => void }) {
+  const gmail = useGmailStatus();
+  const { send } = useGmailMutations();
+  const connected = gmail.data?.status === "connected";
+  const full = gmail.data ? gmail.data.sent_today >= gmail.data.daily_limit : false;
+  return (
+    <div className="grid gap-2 text-sm">
+      <p>
+        Approved {draft.approved_at ? new Date(draft.approved_at).toLocaleString() : ""}. Nothing is
+        sent until you press Send.
+      </p>
+      {!connected ? (
+        <p className="text-muted-foreground">
+          <Link href="/gmail" className="underline">
+            Connect Gmail
+          </Link>{" "}
+          to send it.
+        </p>
+      ) : null}
+      {gmail.data?.sending_paused ? (
+        <p className="text-muted-foreground">Sending is paused in your Gmail settings.</p>
+      ) : null}
+      {connected && full ? (
+        <p className="text-muted-foreground">You reached today&apos;s sending limit.</p>
+      ) : null}
+      <div className="flex flex-wrap gap-2">
+        <ConfirmButton
+          trigger={
+            <Button disabled={!connected || full || gmail.data?.sending_paused || send.isPending}>
+              {send.isPending ? "Sending…" : `Send to ${draft.contact_email ?? draft.contact_name}`}
+            </Button>
+          }
+          title="Send this email now?"
+          description={`It is sent from ${gmail.data?.email ?? "your Gmail"} exactly as approved: "${draft.subject}".`}
+          confirmLabel="Send"
+          onConfirm={() => send.mutateAsync({ id: draft.id, version: draft.version })}
+        />
+        <Button variant="outline" onClick={onWithdraw}>
+          Withdraw approval
+        </Button>
+      </div>
+      {send.error ? (
+        <p role="alert" className="text-destructive">
+          {errorMessage(send.error)}
+        </p>
+      ) : null}
+      {send.isSuccess ? <p role="status">Sent. Follow-ups will wait for your review.</p> : null}
+    </div>
   );
 }

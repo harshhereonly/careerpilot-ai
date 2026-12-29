@@ -1,0 +1,29 @@
+# Reads replies for every connected Gmail account and turns due follow-ups into drafts that wait
+# in the Review Queue. It never sends anything: sending always needs the user's approval.
+#
+# Uses the same secrets as discovery.yml: CAREERPILOT_API_URL and CAREERPILOT_CRON_SECRET.
+name: Gmail reply sync
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Trigger a sync
+        env:
+          API_URL: ${{ secrets.CAREERPILOT_API_URL }}
+          CRON_SECRET: ${{ secrets.CAREERPILOT_CRON_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Secrets not set; skipping."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 30 --max-time 120 \
+            -X POST -H "X-Cron-Secret: $CRON_SECRET" "$API_URL/api/v1/gmail/sync-all"

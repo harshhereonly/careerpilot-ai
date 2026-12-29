@@ -25,6 +25,7 @@ celery_app.conf.update(
             "task": "careerpilot.discover",
             "schedule": settings.discovery_interval_hours * 3600.0,
         },
+        "sync-gmail": {"task": "careerpilot.gmail_sync", "schedule": 30 * 60.0},
     },
 )
 
@@ -36,3 +37,11 @@ def discover_task() -> dict[str, Any]:
 
     with system_session() as db:
         return run_discovery(db, trigger="schedule")
+
+
+@celery_app.task(name="careerpilot.gmail_sync")  # type: ignore[untyped-decorator]
+def gmail_sync_task() -> None:
+    """Read replies for connected accounts and prepare due follow-ups (as drafts, never sent)."""
+    from app.modules.gmail.router import sync_everyone
+
+    sync_everyone()

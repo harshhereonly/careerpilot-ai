@@ -312,6 +312,7 @@ class EmailMessage(Base, OwnedMixin):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     classification: Mapped[str | None] = mapped_column(Text)
     classification_confidence: Mapped[float | None] = mapped_column(Float)
+    rfc_message_id: Mapped[str | None] = mapped_column(Text)  # the Message-ID header, for replies
 
 
 class FollowUpTask(Base, OwnedMixin):
@@ -334,6 +335,7 @@ class FollowUpTask(Base, OwnedMixin):
     due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     sequence_number: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
     status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending")
+    cancel_reason: Mapped[str | None] = mapped_column(Text)  # reply, bounce, do_not_contact, ...
 
 
 class DraftReview(Base, OwnedMixin):

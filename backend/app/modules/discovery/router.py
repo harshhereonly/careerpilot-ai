@@ -1,13 +1,12 @@
-import hmac
-from typing import Annotated, Any
+from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Header, status
+from fastapi import APIRouter, BackgroundTasks, status
 from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.core.config import get_settings
+from app.core.cron import CronOnly
 from app.core.db import system_session
-from app.core.errors import AuthenticationError, ServiceUnavailableError
 from app.core.rate_limit import limit
 from app.models import DiscoveryRun
 from app.modules.auth.deps import CurrentUser, DbSession
@@ -66,20 +65,9 @@ def _background_run(force: bool) -> None:
             run_discovery(db, trigger="cron")
 
 
-@router.post("/run", status_code=status.HTTP_202_ACCEPTED)
-def trigger_run(
-    background: BackgroundTasks,
-    x_cron_secret: Annotated[str | None, Header()] = None,
-    force: bool = False,
-) -> dict[str, str]:
+@router.post("/run", status_code=status.HTTP_202_ACCEPTED, dependencies=CronOnly)
+def trigger_run(background: BackgroundTasks, force: bool = False) -> dict[str, str]:
     """For a scheduler (no user token): starts a cycle in the background and returns at once."""
-    if not x_cron_secret:
-        raise AuthenticationError("Missing X-Cron-Secret.")
-    secret = get_settings().cron_secret.get_secret_value()
-    if not secret:
-        raise ServiceUnavailableError("CRON_SECRET is not set on the server.", code="cron_disabled")
-    if not hmac.compare_digest(x_cron_secret, secret):
-        raise AuthenticationError("Wrong or missing X-Cron-Secret.")
     background.add_task(_background_run, force)
     return {"status": "accepted"}
 

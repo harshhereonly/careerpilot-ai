@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { ConversationsView } from "./conversations-view";
 
 export const metadata: Metadata = { title: "Email Conversations" };
 
-const item = navItem("/conversations");
-
 export default function Page() {
-  return <ModulePage item={item} />;
+  return (
+    <Suspense>
+      <ConversationsView />
+    </Suspense>
+  );
 }
