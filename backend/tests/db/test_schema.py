@@ -34,7 +34,7 @@ REQUIRED_TABLES = {
     "user_integrations",
 }
 # Extra tables, each justified in docs/DATABASE.md.
-ADDED_TABLES = {"integration_secrets", "user_settings", "user_preferences"}
+ADDED_TABLES = {"integration_secrets", "user_settings", "user_preferences", "resume_versions"}
 SPECIAL_TABLES = {"users", "activity_logs", "integration_secrets"}
 OWNER_TABLES = (REQUIRED_TABLES | ADDED_TABLES) - SPECIAL_TABLES
 

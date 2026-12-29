@@ -16,7 +16,7 @@ import threading
 import time
 from collections import deque
 from collections.abc import Callable
-from typing import Annotated, Any
+from typing import Any
 
 from fastapi import Depends
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -116,11 +116,14 @@ user_limiter = SlidingWindowLimiter()
 
 
 def limit(bucket: str, per_minute: int) -> Any:
-    """Dependency: at most ``per_minute`` calls per user to endpoints sharing ``bucket``."""
+    """Route dependency: at most ``per_minute`` calls per user to endpoints sharing ``bucket``.
+
+    Use as ``@router.post(..., dependencies=[limit("bucket", 10)])``.
+    """
 
     def dependency(user: CurrentUser) -> None:
         retry_after = user_limiter.hit(f"{bucket}:{user.id}", per_minute)
         if retry_after is not None:
             raise RateLimitedError(headers={"Retry-After": str(max(1, round(retry_after)))})
 
-    return Annotated[None, Depends(dependency)]
+    return Depends(dependency)

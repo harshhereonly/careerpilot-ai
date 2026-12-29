@@ -7,7 +7,7 @@ from app.models.contacts import (
     EmailVerification,
     SuppressionEntry,
 )
-from app.models.documents import Attachment, Resume, ResumeSkill
+from app.models.documents import Attachment, Resume, ResumeSkill, ResumeVersion
 from app.models.identity import (
     ActivityLog,
     CandidateFact,
@@ -49,6 +49,7 @@ __all__ = [
     "OutreachCampaign",
     "Resume",
     "ResumeSkill",
+    "ResumeVersion",
     "SuppressionEntry",
     "User",
     "UserIntegration",

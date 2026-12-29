@@ -100,3 +100,25 @@ class ProfileBundle(BaseModel):
     preferences: PreferencesOut
     onboarding_complete: bool
     missing: list[str] = Field(description="Fields still worth filling in, for the onboarding UI")
+
+
+FactCategory = Literal[
+    "education", "experience", "project", "skill", "award", "certification", "activity", "other"
+]
+FactText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
+
+
+class FactIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category: FactCategory = "other"
+    fact: FactText
+    verified: bool = True
+
+
+class FactUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category: FactCategory | None = None
+    fact: FactText | None = None
+    verified: bool | None = None

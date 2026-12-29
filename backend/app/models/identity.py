@@ -152,6 +152,7 @@ class CandidateFact(Base, OwnedMixin):
     __table_args__ = (
         in_check("category", FACT_CATEGORIES, "category"),
         *owned_fk("candidate_facts", "profile_id", "candidate_profiles"),
+        *owned_fk("candidate_facts", "resume_id", "resumes", "SET NULL"),
     )
 
     profile_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
@@ -159,6 +160,8 @@ class CandidateFact(Base, OwnedMixin):
     fact: Mapped[str] = mapped_column(Text, nullable=False)
     source: Mapped[str | None] = mapped_column(Text)
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    # The resume a suggested fact was read from (migration 0005). Null for facts typed by hand.
+    resume_id: Mapped[uuid.UUID | None] = mapped_column()
 
 
 class UserSettings(Base, OwnedMixin):

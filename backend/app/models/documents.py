@@ -1,27 +1,32 @@
 import uuid
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    DateTime,
     Index,
     Integer,
     Text,
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, OwnedMixin, in_check, jsonb_default, owned_fk, owner_key
 
 ATTACHMENT_KINDS = ("resume", "cover_letter", "other")
+PARSE_STATUSES = ("pending", "parsed", "failed")
 
 
 class Resume(Base, OwnedMixin):
     __tablename__ = "resumes"
     __table_args__ = (
         owner_key("resumes"),
+        in_check("parse_status", PARSE_STATUSES, "parse_status"),
         # At most one default resume per user.
         Index(
             "uq_resumes_user_default", "user_id", unique=True, postgresql_where=text("is_default")
@@ -38,6 +43,40 @@ class Resume(Base, OwnedMixin):
     )
     is_default: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     version: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    # Added in migration 0005 (master plan Phase 3).
+    tags: Mapped[list[str]] = mapped_column(
+        ARRAY(Text), nullable=False, server_default=text("'{}'::text[]"), default=list
+    )
+    size_bytes: Mapped[int | None] = mapped_column(BigInteger)
+    sha256: Mapped[str | None] = mapped_column(Text)
+    parse_status: Mapped[str] = mapped_column(Text, nullable=False, server_default="pending")
+    parse_error: Mapped[str | None] = mapped_column(Text)
+    analysis: Mapped[dict[str, Any]] = mapped_column(server_default=jsonb_default(), default=dict)
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class ResumeVersion(Base, OwnedMixin):
+    """Every uploaded file of a resume. Files are never modified; a replace adds a version."""
+
+    __tablename__ = "resume_versions"
+    __table_args__ = (
+        UniqueConstraint("resume_id", "version", name="uq_resume_versions_resume_version"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("size_bytes >= 0", name="size_non_negative"),
+        *owned_fk("resume_versions", "resume_id", "resumes"),
+    )
+
+    resume_id: Mapped[uuid.UUID] = mapped_column(nullable=False)
+    version: Mapped[int] = mapped_column(Integer, nullable=False)
+    storage_path: Mapped[str] = mapped_column(Text, nullable=False)
+    original_filename: Mapped[str] = mapped_column(Text, nullable=False)
+    mime_type: Mapped[str] = mapped_column(Text, nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    sha256: Mapped[str] = mapped_column(Text, nullable=False)
+    parsed_text: Mapped[str | None] = mapped_column(Text)
+    parsed_data: Mapped[dict[str, Any]] = mapped_column(
+        server_default=jsonb_default(), default=dict
+    )
 
 
 class ResumeSkill(Base, OwnedMixin):

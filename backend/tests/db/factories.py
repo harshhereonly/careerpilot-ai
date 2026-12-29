@@ -24,6 +24,7 @@ from app.models import (
     OutreachCampaign,
     Resume,
     ResumeSkill,
+    ResumeVersion,
     SuppressionEntry,
     UserIntegration,
     UserPreferences,
@@ -37,6 +38,7 @@ OWNED_MODELS: tuple[type[Any], ...] = (
     UserSettings,
     UserPreferences,
     Resume,
+    ResumeVersion,
     ResumeSkill,
     Company,
     CompanyResearch,
@@ -135,6 +137,19 @@ def seed_everything(session: Session, user_id: UUID) -> None:
     add(session, UserSettings(user_id=user_id))
     add(session, UserPreferences(user_id=user_id, work_modes=["remote"]))
     resume = add(session, Resume(user_id=user_id, name="Main"))
+    add(
+        session,
+        ResumeVersion(
+            user_id=user_id,
+            resume_id=resume.id,
+            version=1,
+            storage_path=f"{user_id}/{resume.id}/v1.pdf",
+            original_filename="cv.pdf",
+            mime_type="application/pdf",
+            size_bytes=10,
+            sha256="0" * 64,
+        ),
+    )
     add(session, ResumeSkill(user_id=user_id, resume_id=resume.id, skill="Python"))
     company_row = company(session, user_id)
     add(session, CompanyResearch(user_id=user_id, company_id=company_row.id, provider="manual"))

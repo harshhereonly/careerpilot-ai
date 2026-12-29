@@ -9,6 +9,7 @@ import {
   PreviewNotice,
   SaveStatus,
 } from "@/components/common/states";
+import { FactsPanel } from "@/components/profile/facts-panel";
 import { PreferencesForm } from "@/components/profile/preferences-form";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ function Editors({ data }: { data: ProfileBundle }) {
         <TabsList>
           <TabsTrigger value="profile">Profile and skills</TabsTrigger>
           <TabsTrigger value="preferences">Preferences</TabsTrigger>
+          <TabsTrigger value="facts">Facts</TabsTrigger>
         </TabsList>
         <TabsContent value="profile">
           <Card>
@@ -95,6 +97,13 @@ function Editors({ data }: { data: ProfileBundle }) {
                   saved={savePrefs.isSuccess}
                 />
               </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="facts">
+          <Card>
+            <CardContent className="pt-6">
+              <FactsPanel />
             </CardContent>
           </Card>
         </TabsContent>

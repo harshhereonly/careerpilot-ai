@@ -63,7 +63,7 @@ def test_preferences_round_trip_and_validation(
     )
     backwards = {**good, "internship_duration_min_months": 9}
     response = api.put("/api/v1/profile/preferences", json=backwards, headers=auth(alice))
-    assert response.status_code == 409
+    assert response.status_code == 422
     assert response.json()["error"]["code"] == "invalid_range"
 
 

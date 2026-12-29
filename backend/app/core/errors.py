@@ -86,6 +86,18 @@ class ConflictError(AppError):
     default_message = "The request conflicts with the current state."
 
 
+class InvalidRequestError(AppError):
+    """The request is well formed but its content is unacceptable (wrong file type, bad range)."""
+
+    status_code = 422
+    code = "invalid_request"
+
+
+class PayloadTooLargeError(AppError):
+    status_code = 413
+    code = "payload_too_large"
+
+
 class ServiceUnavailableError(AppError):
     status_code = 503
     code = "service_unavailable"

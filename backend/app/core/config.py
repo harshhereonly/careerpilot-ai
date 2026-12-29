@@ -48,6 +48,54 @@ class Settings(BaseSettings):
 
     # Comma separated in the environment. Empty means "no cross-origin access".
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    # The web app's address, used to send people back after Google sign-in for Gmail.
+    frontend_url: str = ""
+
+    # --- AI. Only Gemini is implemented; others plug in behind app.core.ai.AIProvider.
+    ai_provider: Literal["gemini", "none"] = "gemini"
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_model: str = "gemini-2.5-flash"
+
+    # --- Opportunity discovery (Phase 4).
+    discovery_interval_hours: int = Field(default=6, ge=1, le=168)
+    discovery_sources: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["remotive", "arbeitnow", "greenhouse", "lever", "adzuna"]
+    )
+    # Public job boards of companies that publish them (board tokens / company slugs).
+    greenhouse_boards: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    lever_companies: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    adzuna_app_id: str = ""
+    adzuna_app_key: SecretStr = SecretStr("")
+    adzuna_countries: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["in"])
+    discovery_max_pages: int = Field(default=3, ge=1, le=20)
+    opportunity_expiry_days: int = Field(default=45, ge=1, le=365)
+    # Lets a scheduler (e.g. a GitHub Actions cron) start a discovery run over HTTP.
+    cron_secret: SecretStr = SecretStr("")
+
+    # --- Email discovery and company research (Phases 10-11).
+    hunter_api_key: SecretStr = SecretStr("")
+    tavily_api_key: SecretStr = SecretStr("")
+    serper_api_key: SecretStr = SecretStr("")
+
+    # --- Gmail (Phase 15).
+    google_oauth_client_id: str = ""
+    google_oauth_client_secret: SecretStr = SecretStr("")
+    google_oauth_redirect_uri: str = ""
+    # Hard ceiling on emails per user per day, above whatever the user sets.
+    gmail_daily_send_cap: int = Field(default=25, ge=1, le=200)
+
+    @field_validator(
+        "discovery_sources",
+        "greenhouse_boards",
+        "lever_companies",
+        "adzuna_countries",
+        mode="before",
+    )
+    @classmethod
+    def _split_list(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [item.strip().lower() for item in value.split(",") if item.strip()]
+        return value
 
     @field_validator("cors_origins", mode="before")
     @classmethod

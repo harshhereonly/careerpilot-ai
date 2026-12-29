@@ -38,11 +38,7 @@ export async function toApiError(response: Response): Promise<ApiError> {
  * Calls the CareerPilot API with the signed-in user's access token and validates the
  * response against `schema`, so a contract change fails loudly instead of rendering junk.
  */
-export async function apiFetch<T>(
-  path: string,
-  schema: z.ZodType<T>,
-  init?: RequestInit,
-): Promise<T> {
+async function accessToken(): Promise<string> {
   if (!publicConfig.authEnabled) {
     throw new ApiError(
       0,
@@ -53,6 +49,58 @@ export async function apiFetch<T>(
   const { data } = await getSupabaseBrowserClient().auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new ApiError(401, "unauthenticated", "You are not signed in.");
+  return token;
+}
+
+/**
+ * Multipart upload with progress events (fetch cannot report upload progress, XHR can).
+ */
+export async function apiUpload<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  form: FormData,
+  onProgress?: (fraction: number) => void,
+): Promise<T> {
+  const token = await accessToken();
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${publicConfig.apiBaseUrl}${path}`);
+    xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+    xhr.setRequestHeader("Accept", "application/json");
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) onProgress?.(event.loaded / event.total);
+    };
+    xhr.onerror = () =>
+      reject(new ApiError(0, "network_error", "Could not reach the CareerPilot API."));
+    xhr.onload = () => {
+      const response = new Response(xhr.responseText, { status: xhr.status });
+      if (xhr.status < 200 || xhr.status >= 300) {
+        void toApiError(response).then(reject);
+        return;
+      }
+      let body: unknown = null;
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        // handled below
+      }
+      const parsed = schema.safeParse(body);
+      if (parsed.success) resolve(parsed.data);
+      else
+        reject(
+          new ApiError(xhr.status, "invalid_response", "The API sent an unexpected response."),
+        );
+    };
+    xhr.send(form);
+  });
+}
+
+export async function apiFetch<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init?: RequestInit,
+): Promise<T> {
+  const token = await accessToken();
 
   let response: Response;
   try {

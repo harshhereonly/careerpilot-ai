@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import ROOT_DIR, Settings, get_settings
 from app.core.db import RLSSession, dispose_engine, open_rls_session
+from app.core.storage import MemoryStorage, get_storage
 from app.models import User
 from tests.helpers import SigningKey, bearer, make_claims, sign
 
@@ -153,3 +154,22 @@ AuthHeaders = Callable[[DbUser], dict[str, str]]
 def auth(signing_key: SigningKey) -> AuthHeaders:
     """Bearer headers for a test user, signed by the key the test app trusts."""
     return lambda user: bearer(sign(make_claims(user.id, email=user.email), signing_key))
+
+
+class TokenAwareMemoryStorage(MemoryStorage):
+    """MemoryStorage that, like Supabase, works out the owner from the caller's token."""
+
+    def _allowed(self, token: str, path: str) -> None:
+        import jwt
+
+        owner = jwt.decode(token, options={"verify_signature": False}).get("sub")
+        self.owner_of_token[token] = str(owner)
+        super()._allowed(token, path)
+
+
+@pytest.fixture
+def storage(app: FastAPI) -> Iterator[TokenAwareMemoryStorage]:
+    store = TokenAwareMemoryStorage()
+    app.dependency_overrides[get_storage] = lambda: store
+    yield store
+    app.dependency_overrides.pop(get_storage, None)
