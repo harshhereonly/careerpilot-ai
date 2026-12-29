@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 
-import { ModulePage } from "@/components/layout/module-page";
-import { navItem } from "@/lib/navigation";
+import { AnalyticsView } from "./analytics-view";
 
 export const metadata: Metadata = { title: "Analytics" };
 
-const item = navItem("/analytics");
-
 export default function Page() {
-  return <ModulePage item={item} />;
+  return <AnalyticsView />;
 }

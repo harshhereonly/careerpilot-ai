@@ -5,7 +5,8 @@ from datetime import timedelta
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
-from app.models import Application, EmailMessage, FollowUpTask, Opportunity
+from app.models import Application, ApplicationStatusChange, EmailMessage, FollowUpTask, Opportunity
+from app.modules.analytics.overview import overview
 from app.modules.analytics.service import get_summary
 from tests.db.conftest import DbUser, RlsOpener
 from tests.db.factories import (
@@ -103,3 +104,86 @@ def test_other_users_data_is_never_counted(
 
     assert set(summary_through_rls.model_dump().values()) == {0}
     assert set(summary_without_rls.model_dump().values()) == {0}
+
+
+def test_overview_from_real_records(
+    engine: Engine, rls: RlsOpener, alice: DbUser, bob: DbUser
+) -> None:
+    with Session(engine) as session:
+        seed_everything(session, bob.id)  # never counted for alice
+        people = [contact(session, alice.id) for _ in range(4)]
+        threads = [conversation(session, alice.id, p.id) for p in people]
+        for person, thread in zip(people, threads, strict=True):
+            message = outbound_message(
+                session, alice.id, thread.id, sending_draft(session, alice.id, person.id).id
+            )
+            message.sent_at = now()
+        _inbound(session, alice, threads[0].id, "positive")
+        _inbound(session, alice, threads[0].id, "other")  # same conversation: counted once
+        _inbound(session, alice, threads[1].id, "out_of_office")  # not a reply
+        _inbound(session, alice, threads[2].id, "bounce")
+        threads[2].status = "bounced"
+        for status, applied in (
+            ("applied", True),
+            ("interview_scheduled", True),
+            ("interested", False),
+        ):
+            opportunity = add(session, Opportunity(user_id=alice.id, title=status))
+            row = add(
+                session,
+                Application(
+                    user_id=alice.id,
+                    opportunity_id=opportunity.id,
+                    status=status,
+                    applied_at=now() if applied else None,
+                ),
+            )
+            if status == "interview_scheduled":
+                add(
+                    session,
+                    ApplicationStatusChange(
+                        user_id=alice.id, application_id=row.id, to_status="interview_scheduled"
+                    ),
+                )
+        add(session, Opportunity(user_id=alice.id, title="nope", status="dismissed"))
+        add(
+            session,
+            FollowUpTask(
+                user_id=alice.id,
+                conversation_id=threads[0].id,
+                contact_id=people[0].id,
+                due_at=now(),
+                sequence_number=1,
+                status="cancelled",
+                cancel_reason="reply",
+            ),
+        )
+        session.commit()
+
+    with rls(alice) as db:
+        data = overview(db, alice.id)
+
+    assert data["funnel"] == [
+        {"stage": "saved", "count": 3},
+        {"stage": "applied", "count": 2},
+        {"stage": "interview", "count": 1},
+        {"stage": "offer", "count": 0},
+    ]
+    assert data["applications_by_status"] == {
+        "applied": 1,
+        "interview_scheduled": 1,
+        "interested": 1,
+    }
+    outreach = data["outreach"]
+    assert (outreach["emails_sent"], outreach["conversations"]) == (4, 4)
+    assert outreach["replied_conversations"] == 1
+    assert (outreach["reply_rate"], outreach["bounce_rate"]) == (0.25, 0.25)
+    assert data["follow_ups"] == {"by_status": {"cancelled": 1}, "cancel_reasons": {"reply": 1}}
+    assert data["sources"] == [{"source": "added by you", "applications": 3, "applied": 2}]
+    assert len(data["weekly"]) == 12
+    assert data["weekly"][-1]["emails_sent"] == 4
+    assert data["weekly"][-1]["applied"] == 2
+    assert data["rates"]["application_to_interview"] == 0.5
+
+    with rls(bob) as db:
+        assert overview(db, bob.id)["outreach"]["emails_sent"] == 1
